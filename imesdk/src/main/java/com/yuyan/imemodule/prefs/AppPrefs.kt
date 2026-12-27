@@ -108,7 +108,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val candidateTextSize = list(
             R.string.candidate_size_input_setting,
             "candidate_size",
-            24,
+            30,
             IntStringCodec,
             listOf(18, 21, 24, 30, 40),
             listOf(

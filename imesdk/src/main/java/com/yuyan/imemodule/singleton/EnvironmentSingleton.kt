@@ -103,15 +103,15 @@ class EnvironmentSingleton private constructor() {
         heightForCandidatesArea = DevicesUtils.dip2px(candidateTextSize * 2.1f).coerceIn(DevicesUtils.dip2px(42), DevicesUtils.dip2px(84))
         heightForCandidates = (heightForCandidatesArea * 0.66f).toInt()
         heightForcomposing = heightForCandidatesArea - heightForCandidates
-        composingTextSize = candidateTextSize * 0.53f
+        composingTextSize = candidateTextSize * 0.6f
         toolbarIconSize = DevicesUtils.dip2px(40)
         heightForFullDisplayBar = max(
             (skbHeight * AppPrefs.getInstance().internal.fullDisplayBarHeightRatio.getValue()).toInt(), DevicesUtils.dip2px(36)
         )
         heightForKeyboardMove = (heightForCandidatesArea * 0.2f).toInt()
         val keyboardFontSizeRatio = prefs.keyboardFontSize.getValue()/100f
-        keyTextSize = (skbHeight * 0.06f * keyboardFontSizeRatio).toInt()
-        keyTextSmallSize = (skbHeight * 0.04f * keyboardFontSizeRatio).toInt()
+        keyTextSize = (skbHeight * 0.078f * keyboardFontSizeRatio).toInt()
+        keyTextSmallSize = (skbHeight * 0.054f * keyboardFontSizeRatio).toInt()
         keyXMargin = (prefs.keyXMargin.getValue() / 1000f * skbWidth).toInt()
         keyYMargin = (prefs.keyYMargin.getValue() / 1000f * skbHeight).toInt()
         inputAreaHeight = skbHeight + heightForCandidatesArea

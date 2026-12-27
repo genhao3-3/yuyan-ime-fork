@@ -41,6 +41,7 @@ class PrefixAdapter(context: Context?, private val mDatas: Array<String>) :
         var tvSymbolType: AutoScaleTextView = view.findViewById(android.R.id.text1)
         init {
             tvSymbolType.scaleMode = AutoScaleTextView.Mode.Proportional
+            tvSymbolType.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 26f)
             tvSymbolType.setTextColor(textColor)
             tvSymbolType.background = StateListDrawable().apply {
                 addState(

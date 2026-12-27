@@ -15,6 +15,9 @@
     <string name="ime_settings_handwriting">手写设置</string>
     <string name="keypopup_input_settings">按键气泡</string>
     <string name="long_press_timeout">按键长按灵敏度</string>
+    <string name="left_column_width">左列宽度（标点列）</string>
+    <string name="right_column_width">右列宽度（功能列）</string>
+    <string name="section_column_width">九键列宽</string>
     <string name="keyboard_mnemonic_show">双拼提示</string>
     <string name="keyboard_double_input_key">双拼显示完整拼音</string>
     <string name="keyboard_flower_typeface">花漾字</string>

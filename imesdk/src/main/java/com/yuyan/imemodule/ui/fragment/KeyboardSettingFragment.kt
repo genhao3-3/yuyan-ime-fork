@@ -43,6 +43,12 @@ class KeyboardSettingFragment : SettingsPageFragment() {
             candidatePreview.candidateSizeDp = prefs.candidateTextSize.getValue().toFloat()
         }
 
+        page.sectionTitle(R.string.section_column_width)
+        page.card(
+            page.sliderRow(R.string.left_column_width, prefs.leftColumnWidth, 8, 20, step = 1, unit = "%"),
+            page.sliderRow(R.string.right_column_width, prefs.rightColumnWidth, 8, 20, step = 1, unit = "%")
+        )
+
         val keyPreview = KeyPressPreviewView(ctx)
         page.sectionTitle(R.string.section_key)
         page.previewCard(keyPreview) {

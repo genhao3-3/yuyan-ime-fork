@@ -67,17 +67,13 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
         R.string.light_mode_theme,
         "light_mode_theme",
         ThemePreset.MaterialLight,
-        enableUiOn = {
-            followSystemDayNightTheme.getValue()
-        })
+        enableUiOn = { true })
 
     val darkModeTheme = themePreference(
         R.string.dark_mode_theme,
         "dark_mode_theme",
         ThemePreset.MaterialDark,
-        enableUiOn = {
-            followSystemDayNightTheme.getValue()
-        })
+        enableUiOn = { true })
 
     val dayNightModePrefNames = setOf(
         followSystemDayNightTheme.key,

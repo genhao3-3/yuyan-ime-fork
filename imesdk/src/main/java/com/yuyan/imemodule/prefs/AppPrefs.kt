@@ -120,6 +120,26 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             )
         )
 
+        val leftColumnWidth = int(
+            R.string.left_column_width,
+            "left_column_width",
+            15,
+            8,
+            20,
+            "%",
+            1
+        )
+
+        val rightColumnWidth = int(
+            R.string.right_column_width,
+            "right_column_width",
+            15,
+            8,
+            20,
+            "%",
+            1
+        )
+
         val keyboardBalloonShow = switch(R.string.keypopup_input_settings, "keyboard_balloon_show_enable", false)
 
         val longPressTimeout = int(

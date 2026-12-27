@@ -36,7 +36,11 @@ class KeyboardLoaderUtil private constructor() {
         }
     }
 
-    private fun loadBaseSkb(skbValue: Int): SoftKeyboard {
+    private val leftF: Float get() = AppPrefs.getInstance().keyboardSetting.leftColumnWidth.getValue() / 100f
+    private val rightF: Float get() = AppPrefs.getInstance().keyboardSetting.rightColumnWidth.getValue() / 100f
+    private val mainF: Float get() = (1f - leftF - rightF) / 3f
+
+    fun loadBaseSkb(skbValue: Int): SoftKeyboard {
         skbStyleMode = ThemeManager.prefs.skbStyleMode.getValue()
         mSkbValue = skbValue
         // shift键状态
@@ -96,18 +100,18 @@ class KeyboardLoaderUtil private constructor() {
                 val keys = KeyboardData.layoutT9Cn[skbStyleMode]!!
                 var t9Key = createT9Keys(keys[0])
                 t9Key.first().apply {
-                    widthF = 0.125f
+                    widthF = leftF
                     heightF = 0.94f
                 }
-                t9Key.last().widthF = 0.125f
+                t9Key.last().widthF = rightF
                 keyBeans.addAll(t9Key)
                 rows.add(keyBeans)
                 keyBeans = LinkedList()
                 t9Key = createT9Keys(keys[1])
-                t9Key.first().mLeftF = 0.13f
+                t9Key.first().mLeftF = leftF + 0.005f
                 // 右列回车：toggle 键，标签随编辑器动作（发送/搜索/完成等）变化
                 val enterToggle = createKeyToggle(KeyEvent.KEYCODE_ENTER)
-                enterToggle.widthF = 0.125f
+                enterToggle.widthF = rightF
                 enterToggle.stateId = 0
                 enterToggle.setToggleStates(listOf(ToggleState("去往", 2), ToggleState("搜索", 3),
                     ToggleState("发送", 4), ToggleState("下一个", 5), ToggleState("完成", 6), ToggleState("上一个", 7)))
@@ -116,8 +120,8 @@ class KeyboardLoaderUtil private constructor() {
                 rows.add(keyBeans)
                 keyBeans = LinkedList()
                 t9Key = createT9Keys(keys[2])
-                t9Key.first().mLeftF = 0.13f
-                t9Key.last().widthF = 0.125f
+                t9Key.first().mLeftF = leftF + 0.005f
+                t9Key.last().widthF = rightF
                 keyBeans.addAll(t9Key)
                 rows.add(keyBeans)
                 keyBeans = lastRows(skbValue)
@@ -156,24 +160,24 @@ class KeyboardLoaderUtil private constructor() {
                 val keys =  KeyboardData.layoutT9Number[skbStyleMode]!!
                 var t9Keys = createT9NumberKeys(keys[0])
                 t9Keys.first().apply {
-                    widthF = 0.125f
+                    widthF = leftF
                     heightF = 0.75f
                 }
-                t9Keys.last().widthF = 0.125f
+                t9Keys.last().widthF = rightF
                 keyBeans.addAll(t9Keys)
                 rows.add(keyBeans)
 
                 keyBeans = LinkedList()
                 t9Keys = createT9NumberKeys(keys[1])
-                t9Keys.first().mLeftF = 0.13f
-                t9Keys.last().widthF = 0.125f
+                t9Keys.first().mLeftF = leftF + 0.005f
+                t9Keys.last().widthF = rightF
                 keyBeans.addAll(t9Keys)
                 rows.add(keyBeans)
 
                 keyBeans = LinkedList()
                 t9Keys = createT9NumberKeys(keys[2])
-                t9Keys.first().mLeftF = 0.13f
-                t9Keys.last().widthF = 0.125f
+                t9Keys.first().mLeftF = leftF + 0.005f
+                t9Keys.last().widthF = rightF
                 keyBeans.addAll(t9Keys)
                 rows.add(keyBeans)
                 keyBeans = lastRows(skbValue)
@@ -263,9 +267,10 @@ class KeyboardLoaderUtil private constructor() {
             }
         }
         if (skbValue == InputModeSwitcher.MASK_SKB_LAYOUT_T9_PINYIN) {
-            t9Keys[0].mLeftF = 0.13f
-            t9Keys[0].widthF = 0.1875f;t9Keys[1].widthF = 0.375f
-            t9Keys[2].widthF = 0.1875f;t9Keys[3].widthF = 0.125f
+            t9Keys[0].mLeftF = leftF + 0.005f
+            val mainW = 1f - leftF - rightF
+            t9Keys[0].widthF = mainW * 0.25f;t9Keys[1].widthF = mainW * 0.5f
+            t9Keys[2].widthF = mainW * 0.25f;t9Keys[3].widthF = rightF
         } else if (skbStyleMode == SkbStyleMode.Google) {
             t9Keys[2].stateId = 2
             when (t9Keys.size) {
@@ -313,9 +318,9 @@ class KeyboardLoaderUtil private constructor() {
                 t9Keys[2].widthF = 0.099f;t9Keys[3].widthF = 0.396f
                 t9Keys[4].widthF = 0.099f
             } else {
-                softKeyToggle.widthF = 0.125f
-                t9Keys[0].widthF = 0.125f;t9Keys[1].widthF = 0.125f
-                t9Keys[2].widthF = 0.50f;t9Keys[3].widthF = 0.125f
+                softKeyToggle.widthF = rightF
+                t9Keys[0].widthF = leftF;t9Keys[1].widthF = mainF
+                t9Keys[2].widthF = mainF * 2f;t9Keys[3].widthF = rightF
             }
         }
         // 底行压高（百度式）：九键/数字键盘底行高度 0.19，主键行保持 0.25
@@ -382,7 +387,7 @@ class KeyboardLoaderUtil private constructor() {
         for(code in codes){
             val labels = keyPreset[code]
             softKeys.add(SoftKey(code = code, label = labels?.getOrNull(0) ?: "", labelSmall = labels?.getOrNull(1)?: "").apply {
-                widthF = 0.25f
+                widthF = mainF
             })
         }
         return softKeys.toTypedArray()
@@ -394,7 +399,7 @@ class KeyboardLoaderUtil private constructor() {
         for(code in codes){
             val labels = keyPreset[code]
             softKeys.add(SoftKey(code = code, label = labels?.getOrNull(0) ?: "", labelSmall = labels?.getOrNull(1) ?: "").apply {
-                widthF = 0.25f
+                widthF = mainF
             })
         }
         return softKeys.toTypedArray()

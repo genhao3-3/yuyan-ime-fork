@@ -111,7 +111,7 @@ object ThemeManager {
         return if (prefs.followSystemDayNightTheme.getValue()) {
             if (isDarkMode) prefs.darkModeTheme else prefs.lightModeTheme
         } else {
-            prefs.normalModeTheme
+            prefs.lightModeTheme
         }.getValue()
     }
 

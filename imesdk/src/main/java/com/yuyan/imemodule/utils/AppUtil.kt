@@ -42,8 +42,6 @@ object AppUtil {
             }
     }
 
-    fun launchSettingsToHandwriting(context: Context) =
-        launchMainToDest(context, R.id.handwritingSettingsFragment)
 
 
     fun launchSettingsToKeyboard(context: Context) =

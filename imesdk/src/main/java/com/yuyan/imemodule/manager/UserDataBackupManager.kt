@@ -132,7 +132,6 @@ object UserDataBackupManager {
     // 内部版本水位、隐私档位与迁移标记由本机状态决定，不随备份迁移
     private val excludedSettingKeys = setOf(
         "rime_dict_data_version",
-        "handwriting_model_version",
         "privacy_policy_sure",
         "privacy_mode",
         "clipboard_suggest_shown_time",

@@ -107,11 +107,6 @@ object InputModeSwitcher {
      */
     const val MASK_SKB_LAYOUT_T9_PINYIN = 0x2000
 
-    /**
-     * A kind of soft keyboard layout. An input mode should be anded with
-     * [.MASK_SKB_LAYOUT] to get its soft keyboard layout. 指明手写键
-     */
-    const val MASK_SKB_LAYOUT_HANDWRITING = 0x3000
 
     /**
      * A kind of soft keyboard layout. An input mode should be anded with
@@ -125,17 +120,7 @@ object InputModeSwitcher {
      */
     const val MASK_SKB_LAYOUT_NUMBER = 0x5000
 
-    /**
-     * A kind of soft keyboard layout. An input mode should be anded with
-     * [.MASK_SKB_LAYOUT] to get its soft keyboard layout. 指明乱序17
-     */
-    const val MASK_SKB_LAYOUT_LX17 = 0x6000
 
-    /**
-     * A kind of soft keyboard layout. An input mode should be anded with
-     * [.MASK_SKB_LAYOUT] to get its soft keyboard layout. 指明笔画键盘
-     */
-    const val MASK_SKB_LAYOUT_STROKE = 0x7000
 
     /**
      * A kind of soft keyboard layout. An input mode should be anded with
@@ -170,10 +155,6 @@ object InputModeSwitcher {
      */
     const val MODE_T9_CHINESE = MASK_SKB_LAYOUT_T9_PINYIN or MASK_LANGUAGE_CN
 
-    /**
-     * Mode for inputing Chinese with soft keyboard. 手写软键盘、中文模式
-     */
-    const val MODE_HANDWRITING_CHINESE = MASK_SKB_LAYOUT_HANDWRITING or MASK_LANGUAGE_CN
 
     /**
      * Mode for inputing English lower characters with soft keyboard. 标准软键盘、英文、小写模式
@@ -324,11 +305,6 @@ object InputModeSwitcher {
          */
         get() = mInputMode and MASK_SKB_LAYOUT == MASK_SKB_LAYOUT_QWERTY_PINYIN || mInputMode and MASK_SKB_LAYOUT == MASK_SKB_LAYOUT_QWERTY_ABC
 
-    val isChineseHandWriting: Boolean
-        /**
-         * 手写中文语言
-         */
-        get() = mInputMode and (MASK_SKB_LAYOUT or MASK_LANGUAGE) == MODE_HANDWRITING_CHINESE
     val isEnglish: Boolean
         /**
          * 是否是软件盘英语模式
@@ -352,7 +328,7 @@ object InputModeSwitcher {
             getInstance().internal.inputDefaultMode.setValue(mInputMode)
         }
         mToggleStates.modifiers = when(InputDispatcher.getCurrentRimeSchema()) {
-            CustomConstant.SCHEMA_ZH_T9, CustomConstant.SCHEMA_ZH_STROKE, CustomConstant.SCHEMA_ZH_DOUBLE_LX17 -> KeyEvent.META_CAPS_LOCK_ON
+            CustomConstant.SCHEMA_ZH_T9 -> KeyEvent.META_CAPS_LOCK_ON
             else -> MASK_CASE_LOWER
         }
     }

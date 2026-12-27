@@ -14,7 +14,6 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import androidx.lifecycle.Observer
 import com.yuyan.imemodule.callback.IKeyboardView
-import com.yuyan.imemodule.candidate.CandidateView
 import com.yuyan.imemodule.data.emojicon.YuyanEmojiCompat
 import com.yuyan.imemodule.data.theme.Theme
 import com.yuyan.imemodule.data.theme.ThemeManager.OnThemeChangeListener
@@ -43,9 +42,6 @@ import androidx.core.view.isGone
  * Main class of the Pinyin input method. 输入法服务
  */
 class ImeService : InputMethodService() {
-    private var isHardwareKeyboard = false
-    private var showVirtualKeyboardOnPhysicalKeyboard = false
-    private lateinit var candidateView: CandidateView
     private lateinit var inputView: InputView
     private lateinit var mInputView: IKeyboardView
     private var cursorMonitoring = false
@@ -66,57 +62,32 @@ class ImeService : InputMethodService() {
             if (::mInputView.isInitialized) mInputView.showSymbols(arrayOf(value))
         }
     }
-    private val showVirtualKeyboardOnPhysicalKeyboardListener = ManagedPreference.OnChangeListener<Boolean> { _, value ->
-        showVirtualKeyboardOnPhysicalKeyboard = value
-        handleHardwareKeyboard()
-        updateCandidatesViewShown(isHardwareKeyboard)
-        updateInputViewShown()
-        applyFloatingWindowLayout()
-        KeyboardManager.instance.switchKeyboard()
-    }
     private val candidatesObserver = Observer<Any?> { _ ->
         if (::mInputView.isInitialized) mInputView.onCandidateChanged()
     }
 
     override fun onCreate() {
         super.onCreate()
-        showVirtualKeyboardOnPhysicalKeyboard = getInstance().keyboardSetting.showVirtualKeyboardOnPhysicalKeyboard.getValue()
         addOnChangedListener(onThemeChangeListener)
         ClipboardHelper.onClipCopied = onClipCopiedListener
-        getInstance().keyboardSetting.showVirtualKeyboardOnPhysicalKeyboard.registerOnChangeListener(showVirtualKeyboardOnPhysicalKeyboardListener)
         if (!::inputView.isInitialized) inputView = InputView(baseContext, this)
-        if (!::candidateView.isInitialized) candidateView = CandidateView(baseContext, this)
-        handleHardwareKeyboard()
         DictDecoder.candidatesLiveData.observeForever(candidatesObserver)
     }
 
     override fun onCreateInputView(): View {
         if(!::inputView.isInitialized)inputView = InputView(baseContext, this)
-        if(!isHardwareKeyboard)mInputView = inputView
+        mInputView = inputView
         return inputView
     }
 
     override fun onCreateCandidatesView(): View {
-        if(!::candidateView.isInitialized)candidateView = CandidateView(baseContext, this)
-        if(isHardwareKeyboard) {
-            mInputView = candidateView
-            currentInputConnection?.requestCursorUpdates(InputConnection.CURSOR_UPDATE_MONITOR)
-        }
-        return candidateView
+        // 无物理键盘模式：候选栏在软键盘内，不提供独立候选视图
+        return View(baseContext)
     }
 
     override fun onEvaluateInputViewShown(): Boolean {
         super.onEvaluateInputViewShown()
-        return if (showVirtualKeyboardOnPhysicalKeyboard) true else !isHardwareKeyboard
-    }
-
-    /**
-     * 框架会根据系统设置 SHOW_IME_WITH_HARD_KEYBOARD 与 Configuration.keyboard 决定是否展示输入视图，
-     * 并在为 false 时把窗口按“只显示候选栏”配置。
-     */
-    override fun onShowInputRequested(flags: Int, configChange: Boolean): Boolean {
-        if (!isHardwareKeyboard || showVirtualKeyboardOnPhysicalKeyboard) return true
-        return super.onShowInputRequested(flags, configChange)
+        return true
     }
 
     override fun onStartInput(editorInfo: EditorInfo?, restarting: Boolean) {
@@ -129,11 +100,7 @@ class ImeService : InputMethodService() {
             InputModeSwitcher.requestInputWithSkb(editorInfo)
         }
         syncActiveView()
-        updateCandidatesViewShown(isHardwareKeyboard)
-        if (isHardwareKeyboard) {
-            currentInputConnection?.requestCursorUpdates(InputConnection.CURSOR_UPDATE_MONITOR)
-            cursorMonitoring = true
-        }
+        updateCandidatesViewShown(false)
     }
 
     override fun onStartInputView(editorInfo: EditorInfo, restarting: Boolean) {
@@ -178,7 +145,6 @@ class ImeService : InputMethodService() {
         super.onDestroy()
         textCache.onFinishInput()
         DictDecoder.candidatesLiveData.removeObserver(candidatesObserver)
-        getInstance().keyboardSetting.showVirtualKeyboardOnPhysicalKeyboard.unregisterOnChangeListener(showVirtualKeyboardOnPhysicalKeyboardListener)
         removeOnChangedListener(onThemeChangeListener)
         ClipboardHelper.onClipCopied = null
     }
@@ -188,8 +154,7 @@ class ImeService : InputMethodService() {
      */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        handleHardwareKeyboard(newConfig)
-        updateCandidatesViewShown(isHardwareKeyboard)
+        updateCandidatesViewShown(false)
         updateInputViewShown()
         val targetLandscape = orientationToLandscape(newConfig.orientation)
         CoroutineScope(Dispatchers.Main).launch {
@@ -253,10 +218,9 @@ class ImeService : InputMethodService() {
 
     /**
      * 当前窗口是否需要在 inputArea 里显示 InputView。
-     * 物理键盘（未开启软键盘开关）时只显示悬浮候选栏，不能按键盘高度配置窗口。
      */
     private fun isInputViewRequired(): Boolean {
-        if (!::inputView.isInitialized || isHardwareKeyboard) return false
+        if (!::inputView.isInitialized) return false
         if (!onEvaluateInputViewShown()) return false
         if (isShowInputRequested) return true
         return (inputView.parent as? View)?.visibility == View.VISIBLE
@@ -295,7 +259,7 @@ class ImeService : InputMethodService() {
     override fun onComputeInsets(outInsets: Insets) {
         val (x, y, width, height) = if(::mInputView.isInitialized) mInputView.getKeyboardRect() else intArrayOf(0, 0, 0, 0)
         outInsets.apply {
-            if(isHardwareKeyboard || EnvironmentSingleton.instance.keyboardModeFloat) {
+            if(EnvironmentSingleton.instance.keyboardModeFloat) {
                 contentTopInsets = EnvironmentSingleton.instance.mScreenHeight
                 visibleTopInsets = EnvironmentSingleton.instance.mScreenHeight
                 touchableInsets = Insets.TOUCHABLE_INSETS_REGION
@@ -316,19 +280,6 @@ class ImeService : InputMethodService() {
         if (::mInputView.isInitialized) mInputView.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesEnd)
     }
 
-    private val cursorAnchorPosition = FloatArray(2)
-    override fun onUpdateCursorAnchorInfo(cursorAnchorInfo: CursorAnchorInfo?) {
-        super.onUpdateCursorAnchorInfo(cursorAnchorInfo)
-        if (!isHardwareKeyboard || cursorAnchorInfo == null) return
-        cursorAnchorPosition[0] = cursorAnchorInfo.insertionMarkerHorizontal
-        cursorAnchorPosition[1] = cursorAnchorInfo.insertionMarkerBottom
-        val matrix = cursorAnchorInfo.getMatrix()
-        if (matrix != null) {
-            matrix.mapPoints(cursorAnchorPosition)
-        }
-        if (cursorAnchorPosition[0].isNaN() || cursorAnchorPosition[1].isNaN()) return
-        if (::mInputView.isInitialized) mInputView.updatePosition(cursorAnchorPosition)
-    }
 
     override fun onWindowShown() {
         val env = EnvironmentSingleton.instance
@@ -427,7 +378,7 @@ class ImeService : InputMethodService() {
      * 发送字符串给编辑框
      */
     fun commitText(text: String) {
-        val content = StringUtils.converted2FlowerTypeface(text)
+        val content = text
         withInputConnection {
             it.commitText(content, 1)
             textCache.onCommitText(content)
@@ -518,18 +469,9 @@ class ImeService : InputMethodService() {
         }
     }
 
-    fun handleHardwareKeyboard(newConfig: Configuration? = null): Boolean {
-        val hardwareKeyboard = if (showVirtualKeyboardOnPhysicalKeyboard) false
-            else if (newConfig != null) (newConfig.keyboard != Configuration.KEYBOARD_NOKEYS)
-            else resources.configuration.keyboard != Configuration.KEYBOARD_NOKEYS
-        isHardwareKeyboard = hardwareKeyboard
-        syncActiveView()
-        return hardwareKeyboard
-    }
-
     private fun syncActiveView() {
-        if (::inputView.isInitialized && ::candidateView.isInitialized) {
-            mInputView = if (isHardwareKeyboard) candidateView else inputView
+        if (::inputView.isInitialized) {
+            mInputView = inputView
         }
     }
 

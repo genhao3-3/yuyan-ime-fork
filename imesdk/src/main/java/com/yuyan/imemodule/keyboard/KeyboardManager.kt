@@ -5,7 +5,6 @@ import com.yuyan.imemodule.manager.InputModeSwitcher
 import com.yuyan.imemodule.keyboard.container.BaseContainer
 import com.yuyan.imemodule.keyboard.container.CandidatesContainer
 import com.yuyan.imemodule.keyboard.container.ClipBoardContainer
-import com.yuyan.imemodule.keyboard.container.HandwritingContainer
 import com.yuyan.imemodule.keyboard.container.InputBaseContainer
 import com.yuyan.imemodule.keyboard.container.InputViewParent
 import com.yuyan.imemodule.keyboard.container.QwertyContainer
@@ -18,7 +17,7 @@ import com.yuyan.imemodule.keyboard.container.T9TextContainer
  */
 class KeyboardManager {
     enum class KeyboardType {
-        T9, QWERTY, LX17, QWERTYABC, NUMBER, SYMBOL, SETTINGS, HANDWRITING, CANDIDATES, ClipBoard, TEXTEDIT
+        T9, QWERTY, QWERTYABC, NUMBER, SYMBOL, SETTINGS, CANDIDATES, ClipBoard, TEXTEDIT
     }
     private lateinit var mInputView: InputView
     private lateinit var mKeyboardRootView: InputViewParent
@@ -46,9 +45,7 @@ class KeyboardManager {
         val keyboardName = when (layout) {
             0x1000 -> KeyboardType.QWERTY
             0x4000 -> KeyboardType.QWERTYABC
-            0x3000 -> KeyboardType.HANDWRITING
             0x5000 -> KeyboardType.NUMBER
-            0x6000 -> KeyboardType.LX17
             0x8000 -> KeyboardType.TEXTEDIT
             else -> KeyboardType.T9
         }
@@ -64,13 +61,11 @@ class KeyboardManager {
         if (container == null) {
             container = when (keyboardName) {
                 KeyboardType.CANDIDATES ->  CandidatesContainer(Launcher.instance.context)
-                KeyboardType.HANDWRITING -> HandwritingContainer(Launcher.instance.context)
                 KeyboardType.NUMBER -> T9TextContainer(Launcher.instance.context, InputModeSwitcher.MASK_SKB_LAYOUT_NUMBER)
                 KeyboardType.QWERTY -> QwertyContainer(Launcher.instance.context, InputModeSwitcher.MASK_SKB_LAYOUT_QWERTY_PINYIN)
                 KeyboardType.SETTINGS -> SettingsContainer(Launcher.instance.context)
                 KeyboardType.SYMBOL -> SymbolContainer(Launcher.instance.context)
                 KeyboardType.QWERTYABC -> QwertyContainer(Launcher.instance.context, InputModeSwitcher.MASK_SKB_LAYOUT_QWERTY_ABC)
-                KeyboardType.LX17 -> T9TextContainer(Launcher.instance.context, InputModeSwitcher.MASK_SKB_LAYOUT_LX17)
                 KeyboardType.ClipBoard -> ClipBoardContainer(Launcher.instance.context)
                 KeyboardType.TEXTEDIT -> QwertyContainer(Launcher.instance.context, InputModeSwitcher.MASK_SKB_LAYOUT_TEXTEDIT)
                 else ->  T9TextContainer(Launcher.instance.context, targetLayout)

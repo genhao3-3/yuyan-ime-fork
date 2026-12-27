@@ -22,7 +22,6 @@ import com.yuyan.imemodule.service.DictDecoder
 import com.yuyan.imemodule.utils.AppUtil
 import com.yuyan.imemodule.utils.KeyboardLoaderUtil.Companion.instance
 import com.yuyan.imemodule.keyboard.TextKeyboard
-import com.yuyan.imemodule.keyboard.HandwritingKeyboard
 import com.yuyan.imemodule.libs.recyclerview.SwipeRecyclerView
 import splitties.dimensions.dp
 import splitties.views.dsl.core.margin
@@ -73,7 +72,7 @@ open class T9TextContainer(context: Context?, skbValue: Int = 0) : InputBaseCont
      */
     override fun updateSkbLayout() {
         if (null == mMajorView) {
-            mMajorView = HandwritingKeyboard(context)
+            mMajorView = TextKeyboard(context)
             val params = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
             addView(mMajorView, params)
             onHostBound()

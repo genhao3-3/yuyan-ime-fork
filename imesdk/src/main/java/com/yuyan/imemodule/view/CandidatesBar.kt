@@ -21,8 +21,6 @@ import com.yuyan.imemodule.R
 import com.yuyan.imemodule.adapter.CandidatesBarAdapter
 import com.yuyan.imemodule.adapter.CandidatesMenuAdapter
 import com.yuyan.imemodule.callback.CandidateViewListener
-import com.yuyan.imemodule.data.flower.FlowerTypefaceMode
-import com.yuyan.imemodule.data.flower.FlowerTypefaceState
 import com.yuyan.imemodule.data.menuSkbFunsPreset
 import com.yuyan.imemodule.data.theme.ThemeManager
 import com.yuyan.imemodule.entity.SkbFunItem
@@ -62,7 +60,6 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
     private lateinit var mHeaderBackBtn: ImageView
     private lateinit var mHeaderTitle: TextView
     private lateinit var mLlContainer: LinearLayout
-    private lateinit var mFlowerType: TextView
     private lateinit var mCandidatesAdapter: CandidatesBarAdapter
     private lateinit var mRVContainerMenu:RecyclerView   // 候选词栏菜单
     private lateinit var mCandidatesMenuAdapter: CandidatesMenuAdapter
@@ -189,31 +186,6 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
             mLlContainer = LinearLayout(context).apply {
                 gravity = Gravity.CENTER_VERTICAL
             }
-            mFlowerType = TextView(context).apply {
-                setTextColor(ThemeManager.activeTheme.keyTextColor)
-                setPadding(dp(10), 0, 0, 0)
-            }
-            val flowerTypefacesName = resources.getStringArray(R.array.FlowerTypeface)
-            showFlowerTypeface()
-            mFlowerType.setOnClickListener { _: View ->
-                val popupMenu = PopupMenu(context, mLlContainer).apply {
-                    menuInflater.inflate(R.menu.flower_typeface_menu, menu)
-                    setOnMenuItemClickListener { menuItem ->
-                        val position = FLOWER_MENU_IDS.indexOf(menuItem.itemId)
-                        if (position < 0) {
-                            FlowerTypefaceState.disable()
-                            mLlContainer.visibility = GONE
-                        } else {
-                            mFlowerType.text = flowerTypefacesName[position]
-                            FlowerTypefaceState.select(FLOWER_TYPEFACES[position])
-                        }
-                        mCandidatesMenuAdapter.notifyChanged()// 刷新菜单栏
-                        false
-                    }
-                }
-                popupMenu.show()
-            }
-            mLlContainer.addView(mFlowerType, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             mRVContainerMenu = RecyclerView(context).apply {
                 itemAnimator = DefaultItemAnimator().apply {
                     supportsChangeAnimations = false
@@ -252,7 +224,6 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
             )
         }
         val menuHeight = instance.toolbarIconSize
-        mFlowerType.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f)
         mIvMenuSetting.layoutParams = LinearLayout.LayoutParams(menuHeight, menuHeight, 0f).apply { marginStart = dp(10) }
         mHeaderContainer.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, menuHeight, 0f).apply { marginStart = dp(10) }
         mHeaderBackBtn.layoutParams = LinearLayout.LayoutParams(menuHeight, menuHeight, 0f)
@@ -489,20 +460,6 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
         return activeCandNo > 0
     }
 
-    /**
-     * 选择花漾字
-     */
-    fun showFlowerTypeface() {
-        val mode = FlowerTypefaceState.currentMode()
-        if (mode == null) {
-            mLlContainer.visibility = GONE
-        } else {
-            val flowerTypefacesName = resources.getStringArray(R.array.FlowerTypeface)
-            mFlowerType.text = flowerTypefacesName[FLOWER_TYPEFACES.indexOf(mode)]
-            mLlContainer.visibility = VISIBLE
-        }
-    }
-
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val heightMeasure = MeasureSpec.makeMeasureSpec(instance.heightForCandidatesArea, MeasureSpec.EXACTLY)
         val widthMeasure = MeasureSpec.makeMeasureSpec(instance.skbWidth, MeasureSpec.EXACTLY)
@@ -531,20 +488,9 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
         mMenuRightArrowBtn.drawable.setTint(textColor)
         mCandidatesAdapter.notifyChanged()
         mCandidatesMenuAdapter.notifyChanged()
-        mFlowerType.setTextColor(textColor)
     }
 
     private companion object {
         private const val CANDIDATES_EMPTY_DELAY = 100L
-        private val FLOWER_TYPEFACES = arrayOf(
-            FlowerTypefaceMode.Mars, FlowerTypefaceMode.FlowerVine, FlowerTypefaceMode.Messy,
-            FlowerTypefaceMode.Germinate, FlowerTypefaceMode.Fog, FlowerTypefaceMode.ProhibitAccess,
-            FlowerTypefaceMode.Grass, FlowerTypefaceMode.Wind
-        )
-        private val FLOWER_MENU_IDS = intArrayOf(
-            R.id.flower_type_mars, R.id.flower_type_flowervine, R.id.flower_type_messy,
-            R.id.flower_type_grminate, R.id.flower_type_fog, R.id.flower_type_prohibitaccess,
-            R.id.flower_type_grass, R.id.flower_type_wind
-        )
     }
 }

@@ -2,7 +2,6 @@ package com.yuyan.imemodule.keyboard
 
 import com.yuyan.imemodule.application.CustomConstant
 import com.yuyan.imemodule.application.Launcher
-import com.yuyan.imemodule.data.flower.FlowerTypefaceState
 import com.yuyan.imemodule.data.theme.ThemeManager
 import com.yuyan.imemodule.manager.InputModeSwitcher
 import com.yuyan.imemodule.prefs.AppPrefs
@@ -55,12 +54,6 @@ fun onSettingsMenuClick(inputView: InputView, skbMenuMode: SkbMenuMode) {
             KeyboardManager.instance.clearKeyboard()
             KeyboardManager.instance.switchKeyboard()
         }
-        SkbMenuMode.JianFan -> {
-            val chineseFanTi = AppPrefs.getInstance().input.chineseFanTi.getValue()
-            AppPrefs.getInstance().input.chineseFanTi.setValue(!chineseFanTi)
-            InputDispatcher.nativeUpdateImeOption()
-            KeyboardManager.instance.switchKeyboard()
-        }
         SkbMenuMode.LockEnglish -> {
             val keyboardLockEnglish = AppPrefs.getInstance().keyboardSetting.keyboardLockEnglish.getValue()
             AppPrefs.getInstance().keyboardSetting.keyboardLockEnglish.setValue(!keyboardLockEnglish)
@@ -85,15 +78,9 @@ fun onSettingsMenuClick(inputView: InputView, skbMenuMode: SkbMenuMode) {
             InputDispatcher.nativeUpdateImeOption()
             KeyboardManager.instance.switchKeyboard()
         }
-        SkbMenuMode.Handwriting -> AppUtil.launchSettingsToHandwriting(Launcher.instance.context)
         SkbMenuMode.Settings -> AppUtil.launchSettings(Launcher.instance.context)
         SkbMenuMode.OneHanded -> {
             inputView.setOneHandedEnabled(!AppPrefs.getInstance().internal.oneHandedModEnable.getValue())
-        }
-        SkbMenuMode.FlowerTypeface -> {
-            if (FlowerTypefaceState.isEnabled())  FlowerTypefaceState.disable()  else FlowerTypefaceState.enable()
-            inputView.mSkbCandidatesBarView.showFlowerTypeface()
-            KeyboardManager.instance.switchKeyboard()
         }
         SkbMenuMode.FloatKeyboard -> {
             val keyboardModeFloat = EnvironmentSingleton.instance.keyboardModeFloat

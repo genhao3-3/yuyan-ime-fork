@@ -30,9 +30,7 @@ class ImeSettingsFragment : SettingsPageFragment() {
         page.card(
             page.navRow(R.string.setting_ime_input, R.string.settings_input_summary) {
                 nav.navigate(R.id.action_settingsFragment_to_inputSettingsFragment)
-            },
-            page.navRow(R.string.ime_settings_handwriting, R.string.settings_handwriting_summary) {
-                nav.navigate(R.id.action_settingsFragment_to_handwritingSettingsFragment)
+
             }
         )
 

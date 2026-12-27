@@ -7,5 +7,4 @@ import com.yuyan.inputmethod.core.CandidateListItem
 interface IResponseKeyEvent {
     fun responseKeyEvent(sKey: SoftKey)
     fun responseLongKeyEvent(result:Pair<PopupMenuMode, String>)
-    fun responseHandwritingResultEvent(words: Array<CandidateListItem>)
 }

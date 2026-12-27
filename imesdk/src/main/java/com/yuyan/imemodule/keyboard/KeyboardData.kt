@@ -23,74 +23,21 @@ object KeyboardData {
     val layoutT9Cn: Map<SkbStyleMode, ArrayList<Array<Int>>> = linkedMapOf(
         SkbStyleMode.Google to  arrayListOf(
             arrayOf(InputModeSwitcher.USER_KEYCODE_LEFT_SYMBOL, KeyEvent.KEYCODE_APOSTROPHE, KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_D, KeyEvent.KEYCODE_DEL),
-            arrayOf(KeyEvent.KEYCODE_G, KeyEvent.KEYCODE_J, KeyEvent.KEYCODE_M, InputModeSwitcher.USER_KEYCODE_CURSOR_DIRECTION),
-            arrayOf(KeyEvent.KEYCODE_P, KeyEvent.KEYCODE_T, KeyEvent.KEYCODE_W, KeyEvent.KEYCODE_SHIFT_LEFT)),
+            arrayOf(KeyEvent.KEYCODE_G, KeyEvent.KEYCODE_J, KeyEvent.KEYCODE_M, KeyEvent.KEYCODE_ENTER),
+            arrayOf(KeyEvent.KEYCODE_P, KeyEvent.KEYCODE_T, KeyEvent.KEYCODE_W, InputModeSwitcher.USER_KEYCODE_EMOJI)),
         SkbStyleMode.Samsung to arrayListOf(
             arrayOf(InputModeSwitcher.USER_KEYCODE_LEFT_SYMBOL, KeyEvent.KEYCODE_APOSTROPHE, KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_D, KeyEvent.KEYCODE_DEL),
-            arrayOf(KeyEvent.KEYCODE_G, KeyEvent.KEYCODE_J, KeyEvent.KEYCODE_M, KeyEvent.KEYCODE_CLEAR),
-            arrayOf(KeyEvent.KEYCODE_P, KeyEvent.KEYCODE_T, KeyEvent.KEYCODE_W, KeyEvent.KEYCODE_0)),
+            arrayOf(KeyEvent.KEYCODE_G, KeyEvent.KEYCODE_J, KeyEvent.KEYCODE_M, KeyEvent.KEYCODE_ENTER),
+            arrayOf(KeyEvent.KEYCODE_P, KeyEvent.KEYCODE_T, KeyEvent.KEYCODE_W, InputModeSwitcher.USER_KEYCODE_EMOJI)),
         SkbStyleMode.Yuyan to arrayListOf(
             arrayOf(InputModeSwitcher.USER_KEYCODE_LEFT_SYMBOL, KeyEvent.KEYCODE_APOSTROPHE, KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_D, KeyEvent.KEYCODE_DEL),
-            arrayOf(KeyEvent.KEYCODE_G, KeyEvent.KEYCODE_J, KeyEvent.KEYCODE_M, KeyEvent.KEYCODE_CLEAR),
-            arrayOf(KeyEvent.KEYCODE_P, KeyEvent.KEYCODE_T, KeyEvent.KEYCODE_W, KeyEvent.KEYCODE_AT)),
+            arrayOf(KeyEvent.KEYCODE_G, KeyEvent.KEYCODE_J, KeyEvent.KEYCODE_M, KeyEvent.KEYCODE_ENTER),
+            arrayOf(KeyEvent.KEYCODE_P, KeyEvent.KEYCODE_T, KeyEvent.KEYCODE_W, InputModeSwitcher.USER_KEYCODE_EMOJI)),
     )
 
-    val layoutHandwritingCn: Map<SkbStyleMode, ArrayList<Array<Int>>> = linkedMapOf(
-        SkbStyleMode.Google to arrayListOf(
-            arrayOf(InputModeSwitcher.USER_KEYCODE_LEFT_SYMBOL),
-            arrayOf(KeyEvent.KEYCODE_DEL)),
-        SkbStyleMode.Samsung to arrayListOf(
-            arrayOf(InputModeSwitcher.USER_KEYCODE_LEFT_SYMBOL),
-            arrayOf(KeyEvent.KEYCODE_DEL)),
-        SkbStyleMode.Yuyan to arrayListOf(
-            arrayOf(InputModeSwitcher.USER_KEYCODE_LEFT_SYMBOL),
-            arrayOf(KeyEvent.KEYCODE_DEL)),
-    )
 
-    val layoutStrokeCn: Map<SkbStyleMode, ArrayList<Array<Int>>> = linkedMapOf(
-        SkbStyleMode.Google to arrayListOf(
-            arrayOf(InputModeSwitcher.USER_KEYCODE_LEFT_SYMBOL, KeyEvent.KEYCODE_H, KeyEvent.KEYCODE_S, KeyEvent.KEYCODE_P, KeyEvent.KEYCODE_DEL),
-            arrayOf(KeyEvent.KEYCODE_N, KeyEvent.KEYCODE_Z, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_CLEAR),
-            arrayOf(KeyEvent.KEYCODE_APOSTROPHE, KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_AT)),
-        SkbStyleMode.Samsung to arrayListOf(
-            arrayOf(InputModeSwitcher.USER_KEYCODE_LEFT_SYMBOL, KeyEvent.KEYCODE_H, KeyEvent.KEYCODE_S, KeyEvent.KEYCODE_P, KeyEvent.KEYCODE_DEL),
-            arrayOf(KeyEvent.KEYCODE_N, KeyEvent.KEYCODE_Z, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_CLEAR),
-            arrayOf(KeyEvent.KEYCODE_APOSTROPHE, KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_AT)),
-        SkbStyleMode.Yuyan to arrayListOf(
-            arrayOf(InputModeSwitcher.USER_KEYCODE_LEFT_SYMBOL, KeyEvent.KEYCODE_H, KeyEvent.KEYCODE_S, KeyEvent.KEYCODE_P, KeyEvent.KEYCODE_DEL),
-            arrayOf(KeyEvent.KEYCODE_N, KeyEvent.KEYCODE_Z, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_CLEAR),
-            arrayOf(KeyEvent.KEYCODE_APOSTROPHE, KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_AT)),
-    )
 
-    val layoutLX17Cn: Map<SkbStyleMode, ArrayList<Array<Int>>> = linkedMapOf(
-        SkbStyleMode.Google to arrayListOf(
-            arrayOf(36, 47, 54, 30, 52, 41),
-            arrayOf(40, 32, 53, 51, 38, 42),
-            arrayOf(31, 45, 35, 34, 48, 67)),
-        SkbStyleMode.Samsung to arrayListOf(
-            arrayOf(36, 47, 54, 30, 52, 41),
-            arrayOf(40, 32, 53, 51, 38, 42),
-            arrayOf(31, 45, 35, 34, 48, 67)),
-        SkbStyleMode.Yuyan to arrayListOf(
-            arrayOf(36, 47, 54, 30, 52, 41),
-            arrayOf(40, 32, 53, 51, 38, 42),
-            arrayOf(31, 45, 35, 34, 48, 67)),
-    )
 
-    val layoutLX17CnWithLeftPrefix: Map<SkbStyleMode, ArrayList<Array<Int>>> = linkedMapOf(
-        SkbStyleMode.Google to arrayListOf(
-            arrayOf(InputModeSwitcher.USER_KEYCODE_LEFT_SYMBOL, 36, 47, 54, 30, 52, 41),
-            arrayOf(40, 32, 53, 51, 38, 42),
-            arrayOf(31, 45, 35, 34, 48, 67)),
-        SkbStyleMode.Samsung to arrayListOf(
-            arrayOf(InputModeSwitcher.USER_KEYCODE_LEFT_SYMBOL, 36, 47, 54, 30, 52, 41),
-            arrayOf(40, 32, 53, 51, 38, 42),
-            arrayOf(31, 45, 35, 34, 48, 67)),
-        SkbStyleMode.Yuyan to arrayListOf(
-            arrayOf(InputModeSwitcher.USER_KEYCODE_LEFT_SYMBOL, 36, 47, 54, 30, 52, 41),
-            arrayOf(40, 32, 53, 51, 38, 42),
-            arrayOf(31, 45, 35, 34, 48, 67)),
-    )
 
     val layoutQwertyEn: Map<SkbStyleMode, ArrayList<Array<Int>>> = linkedMapOf(
         SkbStyleMode.Google to arrayListOf(

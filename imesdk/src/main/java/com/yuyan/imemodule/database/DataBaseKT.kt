@@ -32,7 +32,7 @@ abstract class DataBaseKT : RoomDatabase() {
 
         private val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("CREATE TABLE IF NOT EXISTS phrase (content TEXT PRIMARY KEY NOT NULL, isKeep INTEGER NOT NULL, t9 TEXT NOT NULL, qwerty TEXT NOT NULL, lx17 TEXT NOT NULL, time INTEGER NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS phrase (content TEXT PRIMARY KEY NOT NULL, isKeep INTEGER NOT NULL, t9 TEXT NOT NULL, qwerty TEXT NOT NULL, time INTEGER NOT NULL)")
             }
         }
 
@@ -84,11 +84,11 @@ abstract class DataBaseKT : RoomDatabase() {
         private fun initPhrasesDb() {  //初始化常用语数据数据
             if(instance.phraseDao().getAll().isEmpty()) {
                 val phrases = listOf(
-                    Phrase(content = "我的电话是__，常联系。", t9 = "9334", qwerty = "wddh", lx17 = "wddh"),
-                    Phrase(content = "抱歉，我现在不方便接电话，稍后联系。", t9 = "2799", qwerty = "bqwx", lx17 = "bqwx"),
-                    Phrase(content = "我正在开会，有急事请发短信。", t9 = "9995", qwerty = "wzzk", lx17 = "wwwj"),
-                    Phrase(content = "我很快就到，请稍微等一会儿。", t9 = "9455", qwerty = "whkj", lx17 = "whjj"),
-                    Phrase(content = "麻烦放驿站，谢谢。", t9 = "6339", qwerty = "mffy", lx17 = "mffy"),
+                    Phrase(content = "我的电话是__，常联系。", t9 = "9334", qwerty = "wddh"),
+                    Phrase(content = "抱歉，我现在不方便接电话，稍后联系。", t9 = "2799", qwerty = "bqwx"),
+                    Phrase(content = "我正在开会，有急事请发短信。", t9 = "9995", qwerty = "wzzk"),
+                    Phrase(content = "我很快就到，请稍微等一会儿。", t9 = "9455", qwerty = "whkj"),
+                    Phrase(content = "麻烦放驿站，谢谢。", t9 = "6339", qwerty = "mffy"),
                 )
                 instance.phraseDao().insertAll(phrases)
             }
@@ -106,10 +106,8 @@ abstract class DataBaseKT : RoomDatabase() {
                     SkbFun(name = SkbMenuMode.Feedback.name, isKeep = 0, position = 6),
                     SkbFun(name = SkbMenuMode.OneHanded.name, isKeep = 0, position = 7),
                     SkbFun(name = SkbMenuMode.NumberRow.name, isKeep = 0, position = 8),
-                    SkbFun(name = SkbMenuMode.JianFan.name, isKeep = 0, position = 9),
                     SkbFun(name = SkbMenuMode.Mnemonic.name, isKeep = 0, position = 10),
                     SkbFun(name = SkbMenuMode.FloatKeyboard.name, isKeep = 0, position = 11),
-                    SkbFun(name = SkbMenuMode.FlowerTypeface.name, isKeep = 0, position = 12),
                     SkbFun(name = SkbMenuMode.Custom.name, isKeep = 0, position = 13),
                     SkbFun(name = SkbMenuMode.Settings.name, isKeep = 0, position = 14),
                     SkbFun(name = SkbMenuMode.TextEdit.name, isKeep = 0, position = 15),

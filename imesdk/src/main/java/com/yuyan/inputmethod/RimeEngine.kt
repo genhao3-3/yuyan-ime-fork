@@ -6,7 +6,6 @@ import com.yuyan.imemodule.application.Launcher
 import com.yuyan.imemodule.prefs.AppPrefs
 import com.yuyan.inputmethod.core.CandidateListItem
 import com.yuyan.inputmethod.core.Rime
-import com.yuyan.inputmethod.util.DoublePinYinUtils
 import com.yuyan.inputmethod.util.QwertyPinYinUtils
 import com.yuyan.inputmethod.util.T9PinYinUtils
 import java.util.Locale
@@ -162,10 +161,6 @@ object RimeEngine {
             comment.isNotBlank() && comment.startsWith("~") -> composition
             rimeSchema == CustomConstant.SCHEMA_ZH_T9 -> {
                 T9PinYinUtils.getT9Composition(composition, comment)
-            }
-            rimeSchema.startsWith(CustomConstant.SCHEMA_ZH_DOUBLE_FLYPY) -> {
-                if(!AppPrefs.getInstance().keyboardSetting.keyboardDoubleInputKey.getValue()) composition
-                else DoublePinYinUtils.getDoublePinYinComposition(rimeSchema, composition, comment)
             }
             else -> {
                 QwertyPinYinUtils.getQwertyComposition(composition, comment)

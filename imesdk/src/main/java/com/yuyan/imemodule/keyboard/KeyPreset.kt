@@ -156,59 +156,7 @@ object KeyPreset {
         InputModeSwitcher.USER_KEYCODE_EMOJI to arrayOf("表情"),
     )
 
-    val lx17PYKeyPreset: Map<Int, Array<String>> = hashMapOf(
-        KeyEvent.KEYCODE_H to arrayOf( "HP", "-"),
-        KeyEvent.KEYCODE_S to arrayOf("Sh", "/"),
-        KeyEvent.KEYCODE_Z to arrayOf("Zh", "\\"),
-        KeyEvent.KEYCODE_B to arrayOf("B", "；"),
-        KeyEvent.KEYCODE_X to arrayOf("oXv", "（"),
-        KeyEvent.KEYCODE_M to arrayOf("MS", "）"),
-        KeyEvent.KEYCODE_L to arrayOf("L", "～"),
-        KeyEvent.KEYCODE_D to arrayOf("D", "“"),
-        KeyEvent.KEYCODE_Y to arrayOf("Y", "”"),
-        KeyEvent.KEYCODE_W to arrayOf("WZ", "："),
-        KeyEvent.KEYCODE_J to arrayOf("JK", "@"),
-        KeyEvent.KEYCODE_N to arrayOf("NR", "."),
-        KeyEvent.KEYCODE_C to arrayOf("Ch", "#"),
-        KeyEvent.KEYCODE_Q to arrayOf("Q~", "、"),
-        KeyEvent.KEYCODE_G to arrayOf("G", "？"),
-        KeyEvent.KEYCODE_F to arrayOf("FC", "！"),
-        KeyEvent.KEYCODE_T to arrayOf("T", "……"),
-        InputModeSwitcher.USER_KEYCODE_COMMA_EMOJI to  arrayOf("，"),
-        InputModeSwitcher.USER_KEYCODE_LEFT_COMMA to arrayOf("，", "。"),
-        InputModeSwitcher.USER_KEYCODE_LEFT_PERIOD to arrayOf("。", "，"),
-        KeyEvent.KEYCODE_SPACE to arrayOf("空格"),
-        InputModeSwitcher.USER_KEYCODE_SYMBOL to arrayOf("符号"),
-        InputModeSwitcher.USER_KEYCODE_NUMBER to arrayOf("123"),
-        InputModeSwitcher.USER_KEYCODE_EMOJI to arrayOf("表情"),
-    )
 
-    val lx17PYKeyNumberPreset: Map<Int, Array<String>> = hashMapOf(
-        KeyEvent.KEYCODE_H to arrayOf( "HP", "@"),
-        KeyEvent.KEYCODE_S to arrayOf("Sh", "；"),
-        KeyEvent.KEYCODE_Z to arrayOf("Zh", "1"),
-        KeyEvent.KEYCODE_B to arrayOf("B", "2"),
-        KeyEvent.KEYCODE_X to arrayOf("oXv", "3"),
-        KeyEvent.KEYCODE_M to arrayOf("MS", "？"),
-        KeyEvent.KEYCODE_L to arrayOf("L", "/"),
-        KeyEvent.KEYCODE_D to arrayOf("D", "～"),
-        KeyEvent.KEYCODE_Y to arrayOf("Y", "4"),
-        KeyEvent.KEYCODE_W to arrayOf("WZ", "5"),
-        KeyEvent.KEYCODE_J to arrayOf("JK", "6"),
-        KeyEvent.KEYCODE_N to arrayOf("NR", "！"),
-        KeyEvent.KEYCODE_C to arrayOf("Ch", "……"),
-        KeyEvent.KEYCODE_Q to arrayOf("Q~", "、"),
-        KeyEvent.KEYCODE_G to arrayOf("G", "7"),
-        KeyEvent.KEYCODE_F to arrayOf("FC", "8"),
-        KeyEvent.KEYCODE_T to arrayOf("T", "9"),
-        InputModeSwitcher.USER_KEYCODE_COMMA_EMOJI to  arrayOf("，"),
-        InputModeSwitcher.USER_KEYCODE_LEFT_COMMA to arrayOf("，", "。"),
-        InputModeSwitcher.USER_KEYCODE_LEFT_PERIOD to arrayOf("。", "，"),
-        KeyEvent.KEYCODE_SPACE to arrayOf("空格", "0"),
-        InputModeSwitcher.USER_KEYCODE_SYMBOL to arrayOf("符号"),
-        InputModeSwitcher.USER_KEYCODE_NUMBER to arrayOf("123"),
-        InputModeSwitcher.USER_KEYCODE_EMOJI to arrayOf("表情"),
-    )
 
     val t9PYKeyPreset: Map<Int, Array<String>> = hashMapOf(
         KeyEvent.KEYCODE_0 to arrayOf("0"),  // 数字键盘使用
@@ -220,7 +168,8 @@ object KeyPreset {
         KeyEvent.KEYCODE_P to arrayOf("PQRS", "7"),
         KeyEvent.KEYCODE_T to arrayOf("TUV", "8"),
         KeyEvent.KEYCODE_W to arrayOf("WXYZ", "9"),
-        KeyEvent.KEYCODE_CLEAR to arrayOf("重输"),
+        KeyEvent.KEYCODE_ENTER to arrayOf("回车"),
+        InputModeSwitcher.USER_KEYCODE_LANG to arrayOf("中"),
         KeyEvent.KEYCODE_APOSTROPHE to arrayOf("分词", "1"),
         KeyEvent.KEYCODE_AT to arrayOf("@"),
         InputModeSwitcher.USER_KEYCODE_COMMA_EMOJI to  arrayOf("，"),
@@ -234,26 +183,6 @@ object KeyPreset {
         InputModeSwitcher.USER_KEYCODE_CURSOR_DIRECTION to arrayOf("清除"),
     )
 
-    val strokeKeyPreset: Map<Int, Array<String>> = hashMapOf(
-        KeyEvent.KEYCODE_H to arrayOf("一", "1"),
-        KeyEvent.KEYCODE_S to arrayOf("丨", "2"),
-        KeyEvent.KEYCODE_P to arrayOf("丿", "3"),
-        KeyEvent.KEYCODE_N to arrayOf("丶", "4"),
-        KeyEvent.KEYCODE_Z to arrayOf("⼄", "5"),
-        KeyEvent.KEYCODE_X to arrayOf("通配", "6"),
-        KeyEvent.KEYCODE_APOSTROPHE to arrayOf("分词", "7"),
-        KeyEvent.KEYCODE_MINUS to arrayOf("-", "8"),
-        KeyEvent.KEYCODE_EQUALS to arrayOf("=", "9"),
-        InputModeSwitcher.USER_KEYCODE_STAR to arrayOf("*", "6"),
-        KeyEvent.KEYCODE_CLEAR to arrayOf("重输"),
-        KeyEvent.KEYCODE_SPACE to arrayOf("空格", "0"),
-        InputModeSwitcher.USER_KEYCODE_COMMA_EMOJI to  arrayOf("，"),
-        InputModeSwitcher.USER_KEYCODE_LEFT_COMMA to arrayOf("，", "7"),
-        InputModeSwitcher.USER_KEYCODE_LEFT_PERIOD to arrayOf("。", "9"),
-        InputModeSwitcher.USER_KEYCODE_SYMBOL to arrayOf("符号"),
-        InputModeSwitcher.USER_KEYCODE_NUMBER to arrayOf("123"),
-        KeyEvent.KEYCODE_AT to arrayOf("@"),
-    )
 
     val t9NumberKeyPreset: Map<Int, Array<String>> = hashMapOf(
         KeyEvent.KEYCODE_0 to arrayOf("0"),

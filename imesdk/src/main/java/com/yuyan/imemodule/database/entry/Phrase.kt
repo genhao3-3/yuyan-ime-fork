@@ -15,8 +15,6 @@ data class Phrase(
     var t9: String,
     @ColumnInfo(name = "qwerty")
     var qwerty: String,
-    @ColumnInfo(name = "lx17")
-    var lx17: String,
     @ColumnInfo(name = "time")
     val time: Long = System.currentTimeMillis(),
 )

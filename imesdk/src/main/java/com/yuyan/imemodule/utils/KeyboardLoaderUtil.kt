@@ -11,15 +11,7 @@ import com.yuyan.imemodule.keyboard.KeyPreset
 import com.yuyan.imemodule.keyboard.KeyboardData
 import com.yuyan.imemodule.manager.InputModeSwitcher
 import com.yuyan.imemodule.prefs.AppPrefs
-import com.yuyan.imemodule.prefs.behavior.DoublePinyinSchemaMode
 import com.yuyan.imemodule.singleton.EnvironmentSingleton
-import com.yuyan.imemodule.keyboard.doubleAbcMnemonicPreset
-import com.yuyan.imemodule.keyboard.doubleFlyMnemonicPreset
-import com.yuyan.imemodule.keyboard.doubleMSMnemonicPreset
-import com.yuyan.imemodule.keyboard.doubleNaturalMnemonicPreset
-import com.yuyan.imemodule.keyboard.doubleSogouMnemonicPreset
-import com.yuyan.imemodule.keyboard.doubleZiguangMnemonicPreset
-import com.yuyan.imemodule.keyboard.lx17MnemonicPreset
 import com.yuyan.imemodule.prefs.behavior.SkbStyleMode
 import java.util.LinkedList
 
@@ -69,17 +61,7 @@ class KeyboardLoaderUtil private constructor() {
             InputModeSwitcher.MASK_SKB_LAYOUT_QWERTY_PINYIN -> {  // 1000  拼音全键
                 rimeValue = AppPrefs.getInstance().internal.pinyinModeRime.getValue()
                 var keyBeans = mutableListOf<SoftKey>()
-                val keys = when (rimeValue) {
-                    CustomConstant.SCHEMA_ZH_DOUBLE_FLYPY + DoublePinyinSchemaMode.mspy,
-                    CustomConstant.SCHEMA_ZH_DOUBLE_FLYPY + DoublePinyinSchemaMode.sogou,
-                    CustomConstant.SCHEMA_ZH_DOUBLE_FLYPY + DoublePinyinSchemaMode.ziguang -> arrayListOf(
-                        arrayOf(45, 51, 33, 46, 48, 53, 49, 37, 43, 44),
-                        arrayOf(29, 47, 32, 34, 35, 36, 38, 39, 40),
-                        arrayOf(74, 54, 52, 31, 50, 30, 42, 41, KeyEvent.KEYCODE_DEL),)
-                    else -> {
-                        KeyboardData.layoutQwertyCn[skbStyleMode]!!
-                    }
-                }
+                val keys = KeyboardData.layoutQwertyCn[skbStyleMode]!!
                 var qwertyKeys = createQwertyPYKeys(keys[0])
                 keyBeans.addAll(qwertyKeys)
                 rows.add(keyBeans)
@@ -114,46 +96,33 @@ class KeyboardLoaderUtil private constructor() {
                 val keys = KeyboardData.layoutT9Cn[skbStyleMode]!!
                 var t9Key = createT9Keys(keys[0])
                 t9Key.first().apply {
-                    widthF = 0.18f
-                    heightF = 0.75f
+                    widthF = 0.125f
+                    heightF = 0.94f
                 }
-                t9Key.last().widthF = 0.18f
+                t9Key.last().widthF = 0.125f
                 keyBeans.addAll(t9Key)
                 rows.add(keyBeans)
                 keyBeans = LinkedList()
                 t9Key = createT9Keys(keys[1])
-                t9Key.first().mLeftF = 0.185f
-                t9Key.last().widthF = 0.18f
+                t9Key.first().mLeftF = 0.13f
+                // 右列回车：toggle 键，标签随编辑器动作（发送/搜索/完成等）变化
+                val enterToggle = createKeyToggle(KeyEvent.KEYCODE_ENTER)
+                enterToggle.widthF = 0.125f
+                enterToggle.stateId = 0
+                enterToggle.setToggleStates(listOf(ToggleState("去往", 2), ToggleState("搜索", 3),
+                    ToggleState("发送", 4), ToggleState("下一个", 5), ToggleState("完成", 6), ToggleState("上一个", 7)))
+                t9Key[t9Key.size - 1] = enterToggle
                 keyBeans.addAll(t9Key)
                 rows.add(keyBeans)
                 keyBeans = LinkedList()
                 t9Key = createT9Keys(keys[2])
-                t9Key.first().mLeftF = 0.185f
-                t9Key.last().apply {
-                    widthF = 0.18f
-                    stateId = 7
-                }
+                t9Key.first().mLeftF = 0.13f
+                t9Key.last().widthF = 0.125f
                 keyBeans.addAll(t9Key)
                 rows.add(keyBeans)
                 keyBeans = lastRows(skbValue)
                 rows.add(keyBeans)
 
-            }
-            InputModeSwitcher.MASK_SKB_LAYOUT_HANDWRITING -> {// 3000 手写键盘
-                var keyBeans: MutableList<SoftKey> = LinkedList()
-                val keys = KeyboardData.layoutHandwritingCn[skbStyleMode]!!
-                var handwritingKey = createHandwritingKey(keys[0][0]) // 符号站位
-                handwritingKey.mLeftF = 0.815f
-                handwritingKey.heightF = 0.50f
-                keyBeans.add(handwritingKey)
-                rows.add(keyBeans)
-                keyBeans = LinkedList()
-                handwritingKey = createHandwritingKey(keys[1][0])
-                handwritingKey.mLeftF = 0.815f
-                keyBeans.add(handwritingKey)
-                rows.add(keyBeans)
-                keyBeans = lastRows(skbValue)
-                rows.add(keyBeans)
             }
             InputModeSwitcher.MASK_SKB_LAYOUT_QWERTY_ABC -> {// 4000 英文全键
                 var keyBeans: MutableList<SoftKey> = LinkedList()
@@ -187,92 +156,25 @@ class KeyboardLoaderUtil private constructor() {
                 val keys =  KeyboardData.layoutT9Number[skbStyleMode]!!
                 var t9Keys = createT9NumberKeys(keys[0])
                 t9Keys.first().apply {
-                    widthF = 0.18f
+                    widthF = 0.125f
                     heightF = 0.75f
                 }
-                t9Keys.last().widthF = 0.18f
+                t9Keys.last().widthF = 0.125f
                 keyBeans.addAll(t9Keys)
                 rows.add(keyBeans)
 
                 keyBeans = LinkedList()
                 t9Keys = createT9NumberKeys(keys[1])
-                t9Keys.first().mLeftF = 0.185f
-                t9Keys.last().widthF = 0.18f
+                t9Keys.first().mLeftF = 0.13f
+                t9Keys.last().widthF = 0.125f
                 keyBeans.addAll(t9Keys)
                 rows.add(keyBeans)
 
                 keyBeans = LinkedList()
                 t9Keys = createT9NumberKeys(keys[2])
-                t9Keys.first().mLeftF = 0.185f
-                t9Keys.last().widthF = 0.18f
+                t9Keys.first().mLeftF = 0.13f
+                t9Keys.last().widthF = 0.125f
                 keyBeans.addAll(t9Keys)
-                rows.add(keyBeans)
-                keyBeans = lastRows(skbValue)
-                rows.add(keyBeans)
-            }
-            InputModeSwitcher.MASK_SKB_LAYOUT_LX17 -> {     // 6000 乱序17键盘
-                var keyBeans: MutableList<SoftKey> = LinkedList()
-                if(AppPrefs.getInstance().keyboardSetting.lx17WithLeftPrefix.getValue()) {
-                    val keys = KeyboardData.layoutLX17CnWithLeftPrefix[skbStyleMode]!!
-                    var lX17Keys = createLX17Keys(keys[0])
-                    lX17Keys.first().apply {
-                        widthF = 0.1457f
-                        heightF = 0.75f
-                    }
-                    lX17Keys[1].mLeftF = 0.1457f
-                    keyBeans.addAll(lX17Keys)
-                    rows.add(keyBeans)
-                    keyBeans = LinkedList()
-                    lX17Keys = createLX17Keys(keys[1])
-                    lX17Keys.first().mLeftF = 0.1457f
-                    keyBeans.addAll(lX17Keys)
-                    rows.add(keyBeans)
-                    keyBeans = LinkedList()
-                    lX17Keys = createLX17Keys(keys[2])
-                    lX17Keys.first().mLeftF = 0.1457f
-                    keyBeans.addAll(lX17Keys)
-                    rows.add(keyBeans)
-                    keyBeans = lastRows(skbValue)
-                    rows.add(keyBeans)
-                } else {
-                    val keys =  KeyboardData.layoutLX17Cn[skbStyleMode]!!
-                    var lX17Keys = createLX17Keys(keys[0], 0.165f)
-                    keyBeans.addAll(lX17Keys)
-                    rows.add(keyBeans)
-                    keyBeans = LinkedList()
-                    lX17Keys = createLX17Keys(keys[1], 0.165f)
-                    keyBeans.addAll(lX17Keys)
-                    rows.add(keyBeans)
-                    keyBeans = LinkedList()
-                    lX17Keys = createLX17Keys(keys[2], 0.165f)
-                    keyBeans.addAll(lX17Keys)
-                    rows.add(keyBeans)
-                    keyBeans = lastRows(skbValue)
-                    rows.add(keyBeans)
-                }
-            }
-            InputModeSwitcher.MASK_SKB_LAYOUT_STROKE -> {  // 7000  笔画键盘
-                var keyBeans: MutableList<SoftKey> = LinkedList()
-                val keys =  KeyboardData.layoutStrokeCn[skbStyleMode]!!
-                var t9Key = createT9Keys(keys[0])
-                t9Key.first().apply {
-                    widthF = 0.18f
-                    heightF = 0.75f
-                }
-                t9Key.last().widthF = 0.18f
-                keyBeans.addAll(t9Key)
-                rows.add(keyBeans)
-                keyBeans = LinkedList()
-                t9Key = createT9Keys(keys[1])
-                t9Key.first().mLeftF = 0.185f
-                t9Key.last().widthF = 0.18f
-                keyBeans.addAll(t9Key)
-                rows.add(keyBeans)
-                keyBeans = LinkedList()
-                t9Key = createT9Keys(keys[2])
-                t9Key.first().mLeftF = 0.185f
-                t9Key.last().widthF = 0.18f
-                keyBeans.addAll(t9Key)
                 rows.add(keyBeans)
                 keyBeans = lastRows(skbValue)
                 rows.add(keyBeans)
@@ -326,17 +228,11 @@ class KeyboardLoaderUtil private constructor() {
         softKeyToggle.setToggleStates(enterToggleStates)
         val keyBeans = mutableListOf<SoftKey>()
         val t9Keys = when(skbValue){
-            InputModeSwitcher.MASK_SKB_LAYOUT_T9_PINYIN, InputModeSwitcher.MASK_SKB_LAYOUT_HANDWRITING, InputModeSwitcher.MASK_SKB_LAYOUT_STROKE ->{
-                if(skbStyleMode == SkbStyleMode.Google){
-                    createT9Keys(arrayOf(InputModeSwitcher.USER_KEYCODE_NUMBER, InputModeSwitcher.USER_KEYCODE_COMMA_EMOJI, InputModeSwitcher.USER_KEYCODE_LANG,
-                        KeyEvent.KEYCODE_SPACE, InputModeSwitcher.USER_KEYCODE_LEFT_PERIOD))
-                } else if(skbStyleMode == SkbStyleMode.Samsung){
-                    createT9Keys(arrayOf(InputModeSwitcher.USER_KEYCODE_SYMBOL, InputModeSwitcher.USER_KEYCODE_LANG,
-                        KeyEvent.KEYCODE_SPACE, InputModeSwitcher.USER_KEYCODE_NUMBER))
-                } else {
-                    createT9Keys(arrayOf(InputModeSwitcher.USER_KEYCODE_SYMBOL, InputModeSwitcher.USER_KEYCODE_NUMBER,
-                            KeyEvent.KEYCODE_SPACE, InputModeSwitcher.USER_KEYCODE_LANG))
-                }
+            InputModeSwitcher.MASK_SKB_LAYOUT_T9_PINYIN ->{
+                // 百度底行：中/En | 空格 | 符号（1:2:1，主键区内）+ 右列末键 123
+                createT9Keys(arrayOf(InputModeSwitcher.USER_KEYCODE_LANG,
+                    KeyEvent.KEYCODE_SPACE, InputModeSwitcher.USER_KEYCODE_SYMBOL,
+                    InputModeSwitcher.USER_KEYCODE_NUMBER))
             }
             InputModeSwitcher.MASK_SKB_LAYOUT_QWERTY_ABC -> {
                 if(skbStyleMode == SkbStyleMode.Google){
@@ -353,18 +249,6 @@ class KeyboardLoaderUtil private constructor() {
             InputModeSwitcher.MASK_SKB_LAYOUT_NUMBER -> {
                 createT9NumberKeys(arrayOf(InputModeSwitcher.USER_KEYCODE_SYMBOL, InputModeSwitcher.USER_KEYCODE_RETURN, 7, KeyEvent.KEYCODE_SPACE))
             }
-            InputModeSwitcher.MASK_SKB_LAYOUT_LX17 -> {
-                if(skbStyleMode == SkbStyleMode.Google){
-                    createT9Keys(arrayOf(InputModeSwitcher.USER_KEYCODE_NUMBER, InputModeSwitcher.USER_KEYCODE_COMMA_EMOJI, InputModeSwitcher.USER_KEYCODE_LANG,
-                        KeyEvent.KEYCODE_SPACE, InputModeSwitcher.USER_KEYCODE_LEFT_PERIOD))
-                } else if (skbStyleMode == SkbStyleMode.Samsung) {
-                    createLX17Keys(arrayOf(InputModeSwitcher.USER_KEYCODE_SYMBOL, InputModeSwitcher.USER_KEYCODE_LANG,
-                        InputModeSwitcher.USER_KEYCODE_LEFT_COMMA, KeyEvent.KEYCODE_SPACE, InputModeSwitcher.USER_KEYCODE_NUMBER))
-                } else {
-                    createLX17Keys(arrayOf(InputModeSwitcher.USER_KEYCODE_SYMBOL, InputModeSwitcher.USER_KEYCODE_NUMBER,
-                            InputModeSwitcher.USER_KEYCODE_LEFT_COMMA, KeyEvent.KEYCODE_SPACE, InputModeSwitcher.USER_KEYCODE_LANG))
-                }
-            }
             else -> { //0x1000 InputModeSwitcherManager.MASK_SKB_LAYOUT_QWERTY_PINYIN
                 if(skbStyleMode == SkbStyleMode.Google){
                     createQwertyPYKeys(arrayOf(InputModeSwitcher.USER_KEYCODE_NUMBER, InputModeSwitcher.USER_KEYCODE_COMMA_EMOJI, InputModeSwitcher.USER_KEYCODE_LANG,
@@ -378,7 +262,11 @@ class KeyboardLoaderUtil private constructor() {
                 }
             }
         }
-        if (skbStyleMode == SkbStyleMode.Google) {
+        if (skbValue == InputModeSwitcher.MASK_SKB_LAYOUT_T9_PINYIN) {
+            t9Keys[0].mLeftF = 0.13f
+            t9Keys[0].widthF = 0.1875f;t9Keys[1].widthF = 0.375f
+            t9Keys[2].widthF = 0.1875f;t9Keys[3].widthF = 0.125f
+        } else if (skbStyleMode == SkbStyleMode.Google) {
             t9Keys[2].stateId = 2
             when (t9Keys.size) {
                 6 -> {
@@ -425,12 +313,21 @@ class KeyboardLoaderUtil private constructor() {
                 t9Keys[2].widthF = 0.099f;t9Keys[3].widthF = 0.396f
                 t9Keys[4].widthF = 0.099f
             } else {
-                t9Keys[0].widthF = 0.18f;t9Keys[1].widthF = 0.147f
-                t9Keys[2].widthF = 0.336f;t9Keys[3].widthF = 0.147f
+                softKeyToggle.widthF = 0.125f
+                t9Keys[0].widthF = 0.125f;t9Keys[1].widthF = 0.125f
+                t9Keys[2].widthF = 0.50f;t9Keys[3].widthF = 0.125f
             }
         }
+        // 底行压高（百度式）：九键/数字键盘底行高度 0.19，主键行保持 0.25
+        if (skbValue == InputModeSwitcher.MASK_SKB_LAYOUT_T9_PINYIN ||
+            skbValue == InputModeSwitcher.MASK_SKB_LAYOUT_NUMBER) {
+            t9Keys.forEach { it.heightF = 0.19f }
+            softKeyToggle.heightF = 0.19f
+        }
         keyBeans.addAll(t9Keys)
-        keyBeans.add(softKeyToggle)
+        if (skbValue != InputModeSwitcher.MASK_SKB_LAYOUT_T9_PINYIN) {
+            keyBeans.add(softKeyToggle)
+        }
         return keyBeans
     }
 
@@ -481,11 +378,11 @@ class KeyboardLoaderUtil private constructor() {
 
     private fun createT9Keys(codes: Array<Int>): Array<SoftKey> {
         val softKeys = mutableListOf<SoftKey>()
-        val keyPreset =  if(mSkbValue == 0x7000) KeyPreset.strokeKeyPreset else KeyPreset.t9PYKeyPreset
+        val keyPreset = KeyPreset.t9PYKeyPreset
         for(code in codes){
             val labels = keyPreset[code]
             softKeys.add(SoftKey(code = code, label = labels?.getOrNull(0) ?: "", labelSmall = labels?.getOrNull(1)?: "").apply {
-                widthF = 0.21f
+                widthF = 0.25f
             })
         }
         return softKeys.toTypedArray()
@@ -497,27 +394,18 @@ class KeyboardLoaderUtil private constructor() {
         for(code in codes){
             val labels = keyPreset[code]
             softKeys.add(SoftKey(code = code, label = labels?.getOrNull(0) ?: "", labelSmall = labels?.getOrNull(1) ?: "").apply {
-                widthF = 0.21f
+                widthF = 0.25f
             })
         }
         return softKeys.toTypedArray()
     }
 
     private fun createQwertyPYKeys(codes: Array<Int>): Array<SoftKey> {
-        val keyMnemonicPreset = when (rimeValue) {
-            CustomConstant.SCHEMA_ZH_DOUBLE_FLYPY + DoublePinyinSchemaMode.flypy -> doubleFlyMnemonicPreset
-            CustomConstant.SCHEMA_ZH_DOUBLE_FLYPY + DoublePinyinSchemaMode.abc -> doubleAbcMnemonicPreset
-            CustomConstant.SCHEMA_ZH_DOUBLE_FLYPY + DoublePinyinSchemaMode.mspy -> doubleMSMnemonicPreset
-            CustomConstant.SCHEMA_ZH_DOUBLE_FLYPY + DoublePinyinSchemaMode.natural -> doubleNaturalMnemonicPreset
-            CustomConstant.SCHEMA_ZH_DOUBLE_FLYPY + DoublePinyinSchemaMode.sogou -> doubleSogouMnemonicPreset
-            CustomConstant.SCHEMA_ZH_DOUBLE_FLYPY + DoublePinyinSchemaMode.ziguang -> doubleZiguangMnemonicPreset
-            else -> emptyMap()
-        }
         val softKeys = mutableListOf<SoftKey>()
         val keyPreset = if(numberLine)KeyPreset.qwertyPYKeyPreset else KeyPreset.qwertyPYKeyNumberPreset
         for(code in codes){
             val labels = keyPreset[code]
-            softKeys.add(SoftKey(code = code, label = labels?.getOrNull(0) ?: "", labelSmall = labels?.getOrNull(1) ?: "", keyMnemonic = keyMnemonicPreset[code] ?: "").apply {
+            softKeys.add(SoftKey(code = code, label = labels?.getOrNull(0) ?: "", labelSmall = labels?.getOrNull(1) ?: "", keyMnemonic = "").apply {
                 widthF = 0.099f
             })
         }
@@ -536,13 +424,6 @@ class KeyboardLoaderUtil private constructor() {
         return softKeys.toTypedArray()
     }
 
-    private fun createHandwritingKey(code: Int): SoftKey {
-        val keyPreset = if(numberLine)KeyPreset.qwertyPYKeyPreset else KeyPreset.qwertyPYKeyNumberPreset
-        val labels = keyPreset[code]
-        return SoftKey(code = code, label = labels?.getOrNull(0) ?: "", labelSmall = labels?.getOrNull(1) ?: "").apply {
-            widthF = 0.18f
-        }
-    }
 
     private fun createNumberLineKeys(codes: Array<Int>): Array<SoftKey> {
         val softKeys = mutableListOf<SoftKey>()
@@ -556,17 +437,6 @@ class KeyboardLoaderUtil private constructor() {
         return softKeys.toTypedArray()
     }
 
-    private fun createLX17Keys(codes: Array<Int>, width: Float = 0.142f): Array<SoftKey> {
-        val softKeys = mutableListOf<SoftKey>()
-        val keyPreset = if(numberLine)KeyPreset.lx17PYKeyPreset else KeyPreset.lx17PYKeyNumberPreset
-        for(code in codes){
-            val labels = keyPreset[code]
-            softKeys.add(SoftKey(code = code, label = labels?.getOrNull(0) ?: "", labelSmall = labels?.getOrNull(1) ?: "", keyMnemonic= lx17MnemonicPreset[code] ?: "").apply {
-                widthF = width
-            })
-        }
-        return softKeys.toTypedArray()
-    }
 
     private fun createTextEditKeys(codes: Array<Int>): Array<SoftKey> {
         val softKeys = mutableListOf<SoftKey>()

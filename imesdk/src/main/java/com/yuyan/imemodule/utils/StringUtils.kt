@@ -1,8 +1,5 @@
 package com.yuyan.imemodule.utils
 
-import com.yuyan.imemodule.data.flower.FlowerTypefaceMode
-import com.yuyan.imemodule.data.flower.FlowerTypefaceState
-import com.yuyan.imemodule.data.flower.simplified2HotPreset
 
 object StringUtils {
     /**
@@ -62,43 +59,4 @@ object StringUtils {
         return c.code in 0x20..0x7E && !c.isLetterOrDigit()
     }
 
-    /**
-     * 字符串转花漾字
-     */
-    fun converted2FlowerTypeface(src: String): String {
-        val mode = FlowerTypefaceState.currentMode() ?: return src
-        return when (mode) {
-            FlowerTypefaceMode.Mars -> convertMars(src)
-            FlowerTypefaceMode.FlowerVine     -> insertBetween(src, "ζั͡", "ั͡", "ั͡✾")
-            FlowerTypefaceMode.Messy          -> insertBetween(src, "҉҉҉", "҉҉҉", "҉҉҉")
-            FlowerTypefaceMode.Germinate      -> insertBetween(src, "ོ", "ོ", "ོ")
-            FlowerTypefaceMode.Fog            -> insertBetween(src, "҈҈҈҈", "҈҈҈҈", "҈҈҈҈")
-            FlowerTypefaceMode.ProhibitAccess -> insertBetween(src, "", "⃠", "⃠")
-            FlowerTypefaceMode.Grass          -> insertBetween(src, "҈҈҈", "҈҈҈", "҈҈҈")
-            FlowerTypefaceMode.Wind           -> insertBetween(src, "=͟͟͞͞", "=͟͟͞͞", "")
-        }
-    }
-
-    private fun convertMars(src: String): String {
-        if (src.isEmpty()) return src
-        val out = CharArray(src.length)
-        for (i in src.indices) {
-            val c = src[i]
-            out[i] = simplified2HotPreset[c] ?: c
-        }
-        return String(out)
-    }
-
-    private fun insertBetween(src: String, prefix: String, sep: String, suffix: String): String {
-        if (src.isEmpty()) return prefix + suffix
-        val capacity = prefix.length + suffix.length + src.length + (src.length - 1) * sep.length
-        return buildString(capacity) {
-            append(prefix)
-            for (i in src.indices) {
-                if (i > 0) append(sep)
-                append(src[i])
-            }
-            append(suffix)
-        }
-    }
 }

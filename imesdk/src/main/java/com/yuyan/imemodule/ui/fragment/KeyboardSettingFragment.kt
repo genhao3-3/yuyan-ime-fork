@@ -8,8 +8,6 @@ import com.yuyan.imemodule.singleton.EnvironmentSingleton
 import com.yuyan.imemodule.ui.settings.CandidatePreviewView
 import com.yuyan.imemodule.ui.settings.InputAssistPreviewView
 import com.yuyan.imemodule.ui.settings.KeyPressPreviewView
-import com.yuyan.imemodule.ui.settings.Lx17LayoutPreviewView
-import com.yuyan.imemodule.ui.settings.PhysicalKeyboardPreviewView
 import com.yuyan.imemodule.ui.settings.SettingsPage
 import com.yuyan.imemodule.ui.settings.SettingsPageFragment
 import com.yuyan.imemodule.utils.KeyboardLoaderUtil
@@ -108,24 +106,5 @@ class KeyboardSettingFragment : SettingsPageFragment() {
             assistPreview.lockEnglish = prefs.keyboardLockEnglish.getValue()
         }
 
-        val layoutPreview = Lx17LayoutPreviewView(ctx)
-        page.sectionTitle(R.string.section_layout)
-        page.previewCard(layoutPreview) {
-            listOf(switchRow(R.string.lx17_with_left_prefix, prefs.lx17WithLeftPrefix))
-        }
-        page.addBinding {
-            layoutPreview.leftPrefix = prefs.lx17WithLeftPrefix.getValue()
-        }
-
-        val physicalPreview = PhysicalKeyboardPreviewView(ctx)
-        page.sectionTitle(R.string.section_external_keyboard)
-        page.previewCard(physicalPreview) {
-            listOf(
-                switchRow(R.string.show_virtual_keyboard_with_external, prefs.showVirtualKeyboardOnPhysicalKeyboard)
-            )
-        }
-        page.addBinding {
-            physicalPreview.showVirtualKeyboard = prefs.showVirtualKeyboardOnPhysicalKeyboard.getValue()
-        }
     }
 }

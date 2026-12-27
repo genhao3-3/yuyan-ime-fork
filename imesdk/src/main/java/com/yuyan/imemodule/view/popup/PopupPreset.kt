@@ -97,21 +97,6 @@ val PopupPreset: Map<String, Array<String>> = hashMapOf(
     "wxyz" to arrayOf("Z", "Y", "X", "W", "⁹", "z", "y", "x", "w"),
 
     //
-    // LX17
-    //
-    "HP" to arrayOf("H", "P", "A", "h", "p", "a"),
-    "Sh" to arrayOf("sh", "Sh"),
-    "Zh" to arrayOf("zh", "Zh"),
-    "oXv" to arrayOf("V", "X" ,"O", "³", "v", "x", "o"),
-    "MS" to arrayOf("s", "m", "S", "M"),
-    "WZ" to arrayOf("Z", "W", "E", "⁵", "z", "w", "e", ),
-    "JK" to arrayOf("I", "K", "J", "⁶", "i", "k", "j"),
-    "NR" to arrayOf("r", "n", "R", "N"),
-    "Ch" to arrayOf("Ch", "ch"),
-    "Q~" to arrayOf("q", "Q"),
-    "FC" to arrayOf("f", "C", "c", "F"),
-
-    //
     // Other
     //
     "," to arrayOf(".", ",", "?", "!", ":", ";", "(", ")"),

@@ -53,6 +53,14 @@ open class BaseContainer(@JvmField var mContext: Context) : ConstraintLayout(mCo
     open fun updateSkbLayout(){
     }
 
+    open fun setTheme(theme: com.yuyan.imemodule.data.theme.Theme) {
+        fun walk(v: View) {
+            if (v is com.yuyan.imemodule.keyboard.TextKeyboard) v.setTheme(theme)
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(this)
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val measuredWidth = EnvironmentSingleton.instance.skbWidth
         val measuredHeight = EnvironmentSingleton.instance.skbHeight

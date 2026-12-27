@@ -106,7 +106,7 @@ class EnvironmentSingleton private constructor() {
         composingTextSize = candidateTextSize * 0.6f
         toolbarIconSize = DevicesUtils.dip2px(40)
         heightForFullDisplayBar = max(
-            (skbHeight * AppPrefs.getInstance().internal.fullDisplayBarHeightRatio.getValue()).toInt(), DevicesUtils.dip2px(36)
+            (skbHeight * AppPrefs.getInstance().internal.fullDisplayBarHeightRatio.getValue()).toInt(), DevicesUtils.dip2px(24)
         )
         heightForKeyboardMove = (heightForCandidatesArea * 0.2f).toInt()
         val keyboardFontSizeRatio = prefs.keyboardFontSize.getValue()/100f

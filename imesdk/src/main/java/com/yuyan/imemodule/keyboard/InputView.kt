@@ -242,6 +242,7 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
         } else {
             mSkbRoot.background = background
         }
+        KeyboardManager.instance.currentContainer?.setTheme(activeTheme)
         mSkbCandidatesBarView.updateTheme(keyTextColor)
         mFullDisplayKeyboardBar?.updateTheme(keyTextColor)
         phraseEditor.updateTheme(activeTheme)

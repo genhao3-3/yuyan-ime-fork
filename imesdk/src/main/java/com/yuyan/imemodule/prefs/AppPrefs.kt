@@ -51,11 +51,11 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val keyboardOffsetXRatioOneHanded = float("keyboard_offset_x_ratio_one_handed", 1f)     //单手键盘水平偏移（默认右手）
         val keyboardOffsetXRatioOneHandedLandscape = float("keyboard_offset_x_ratio_one_handed_landscape", 1f)     //单手键盘水平偏移:横屏
         val clipboardSuggestShownTime = long("clipboard_suggest_shown_time", 0)     //剪切板联想已展示内容的复制时间水位
-        val fullDisplayKeyboardEnable = bool("full_display_keyboard_enable", true)     //全面屏键盘优化
+        val fullDisplayKeyboardEnable = bool("full_display_keyboard_enable", false)     //全面屏键盘优化
         val fullDisplayKeyModeLeft = string("full_display_key_mode_left", FullDisplayKeyMode.SwitchIme.name)     //全面屏键盘优化:左键盘
         val fullDisplayKeyModeRight = string("full_display_key_mode_right", FullDisplayKeyMode.Clipboard.name)     //全面屏键盘优化：右键盘
         val fullDisplayCenterMode = string("full_display_center_mode", FullDisplayCenterMode.MoveCursor.name)     //全面屏键盘优化：中间区域
-        val fullDisplayBarHeightRatio = float("full_display_bar_height_ratio", 0.2f)     //全面屏键盘优化：优化条高度比例
+        val fullDisplayBarHeightRatio = float("full_display_bar_height_ratio", 0.1f)     //全面屏键盘优化：优化条高度比例
 
         val keyPressSoundEnable = bool("key_press_sound_enable", true)     //按键音效开关
         val keyPressSoundLevel = int("key_press_sound_level", 50)     //按键音量 0-100

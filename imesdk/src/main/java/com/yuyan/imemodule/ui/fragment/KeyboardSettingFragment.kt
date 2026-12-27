@@ -46,7 +46,9 @@ class KeyboardSettingFragment : SettingsPageFragment() {
         page.sectionTitle(R.string.section_column_width)
         page.card(
             page.sliderRow(R.string.left_column_width, prefs.leftColumnWidth, 8, 20, step = 1, unit = "%"),
-            page.sliderRow(R.string.right_column_width, prefs.rightColumnWidth, 8, 20, step = 1, unit = "%")
+            page.sliderRow(R.string.right_column_width, prefs.rightColumnWidth, 8, 20, step = 1, unit = "%"),
+            page.sliderRow(R.string.key_horizontal_margin, com.yuyan.imemodule.data.theme.ThemeManager.prefs.keyXMargin, 0, 100, step = 1),
+            page.sliderRow(R.string.key_vertical_margin, com.yuyan.imemodule.data.theme.ThemeManager.prefs.keyYMargin, 0, 100, step = 1)
         )
 
         val keyPreview = KeyPressPreviewView(ctx)

@@ -104,7 +104,7 @@ class EnvironmentSingleton private constructor() {
         heightForCandidates = (heightForCandidatesArea * 0.60f).toInt()
         heightForcomposing = heightForCandidatesArea - heightForCandidates
         composingTextSize = candidateTextSize * 0.8f
-        toolbarIconSize = DevicesUtils.dip2px(40)
+        toolbarIconSize = DevicesUtils.dip2px(34) // 工具栏压窄（菜单态），候选态高度不变
         heightForFullDisplayBar = max(
             (skbHeight * AppPrefs.getInstance().internal.fullDisplayBarHeightRatio.getValue()).toInt(), DevicesUtils.dip2px(24)
         )

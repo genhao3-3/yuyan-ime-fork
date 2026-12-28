@@ -155,9 +155,10 @@ open class TextKeyboard(context: Context?) : BaseKeyboardView(context){
             val keyXMargin = mSoftKeyboard!!.keyXMargin
             val keyYMargin = if(skbStyleMode == SkbStyleMode.Google && InputModeSwitcher.isQwert) mSoftKeyboard!!.keyYMargin * 1.5
                 else mSoftKeyboard!!.keyYMargin
-            for (softKeys in mSoftKeyboard!!.mKeyRows) {
+            val rows = mSoftKeyboard!!.mKeyRows
+            rows.forEachIndexed { rowIndex, softKeys ->
                 for (softKey in softKeys) {
-                    canvas?.let { drawSoftKey(it, softKey, keyXMargin, keyYMargin.toInt()) }
+                    canvas?.let { drawSoftKey(it, softKey, keyXMargin, keyYMargin.toInt(), rowIndex == rows.lastIndex) }
                 }
             }
             mCanvas!!
@@ -174,7 +175,7 @@ open class TextKeyboard(context: Context?) : BaseKeyboardView(context){
      * @param keyXMargin 按键左右边间距
      * @param keyYMargin 按键上下边间距
      */
-    private fun drawSoftKey(canvas: Canvas, softKey: SoftKey, keyXMargin: Int, keyYMargin: Int) {
+    private fun drawSoftKey(canvas: Canvas, softKey: SoftKey, keyXMargin: Int, keyYMargin: Int, isBottomRow: Boolean = false) {
         val bg = GradientDrawable()
         bg.shape = GradientDrawable.RECTANGLE
         bg.cornerRadius = keyRadius.toFloat() // 设置圆角半径
@@ -221,7 +222,8 @@ open class TextKeyboard(context: Context?) : BaseKeyboardView(context){
             mPaint.color = textColor
             mPaint.setTypeface(Typeface.DEFAULT)
             if(skbStyleMode == SkbStyleMode.Samsung)mPaint.alpha = 128
-            mPaint.textSize = mNormalKeyTextSizeSmall.toFloat()
+            mPaint.textSize = if (isBottomRow && InputModeSwitcher.isQwert) instance.keyTextSmallSize.toFloat()
+                else mNormalKeyTextSizeSmall.toFloat()
             val x = when(prefs.skbStyleMode.getValue()){
                 SkbStyleMode.Yuyan -> softKey.mLeft + (softKey.width() - mPaint.measureText(keyLabelSmall)) / 2.0f
                 SkbStyleMode.Samsung -> softKey.mRight - mPaint.measureText(keyLabelSmall) - keyXMargin * 2
@@ -247,7 +249,9 @@ open class TextKeyboard(context: Context?) : BaseKeyboardView(context){
         } else if (!TextUtils.isEmpty(keyLabel)) { //Label位于中间
             mPaint.color = textColor
             if(keyboardFontBold) mPaint.typeface = Typeface.DEFAULT_BOLD
-            mPaint.textSize =  mNormalKeyTextSize.toFloat()
+            // 全键盘底栏文字不跟主字母放大（123/符号/中En 防溢出）
+            mPaint.textSize = if (isBottomRow && InputModeSwitcher.isQwert) instance.keyTextSize * 0.95f
+                else mNormalKeyTextSize.toFloat()
             val x = softKey.mLeft + (softKey.width() - mPaint.measureText(keyLabel)) / 2.0f
             val fontHeight = mFmi.bottom - mFmi.top
             val y = if(keyLabelSmall.isEmpty()) (softKey.mTop + softKey.mBottom) / 2.0f + fontHeight

@@ -92,6 +92,7 @@ class KeyboardLoaderUtil private constructor() {
                 }
                 keyBeans.addAll(qwertyKeys)
                 rows.add(keyBeans)
+                if (!numberLine) rows.forEach { row -> row.forEach { it.heightF = 0.27f } }
                 keyBeans = lastRows(skbValue)
                 rows.add(keyBeans)
             }
@@ -151,6 +152,7 @@ class KeyboardLoaderUtil private constructor() {
                     widthF = 0.147f
                 }
                 rows.add(keyBeans)
+                if (!numberLine) rows.forEach { row -> row.forEach { it.heightF = 0.27f } }
                 keyBeans = lastRows(skbValue)
                 keyBeans[keyBeans.size -2].stateId = 1
                 rows.add(keyBeans)
@@ -323,9 +325,11 @@ class KeyboardLoaderUtil private constructor() {
                 t9Keys[2].widthF = mainF * 2f;t9Keys[3].widthF = rightF
             }
         }
-        // 底行压高（百度式）：九键/数字键盘底行高度 0.19，主键行保持 0.25
+        // 底行压高（百度式）：九键/数字/全键盘底行高度 0.19
         if (skbValue == InputModeSwitcher.MASK_SKB_LAYOUT_T9_PINYIN ||
-            skbValue == InputModeSwitcher.MASK_SKB_LAYOUT_NUMBER) {
+            skbValue == InputModeSwitcher.MASK_SKB_LAYOUT_NUMBER ||
+            skbValue == InputModeSwitcher.MASK_SKB_LAYOUT_QWERTY_PINYIN ||
+            skbValue == InputModeSwitcher.MASK_SKB_LAYOUT_QWERTY_ABC) {
             t9Keys.forEach { it.heightF = 0.19f }
             softKeyToggle.heightF = 0.19f
         }

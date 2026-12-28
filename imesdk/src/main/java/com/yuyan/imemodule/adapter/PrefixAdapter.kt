@@ -19,13 +19,18 @@ import androidx.core.graphics.drawable.toDrawable
 /**
  * 拼音选择
  */
-class PrefixAdapter(context: Context?, private val mDatas: Array<String>) :
+class PrefixAdapter(context: Context?, private val mDatas: Array<String>, private val itemHeightPx: Int = 0) :
     RecyclerView.Adapter<PrefixAdapter.SymbolTypeHolder>() {
     private val inflater: LayoutInflater = LayoutInflater.from(context)
     private val textColor: Int = activeTheme.keyTextColor
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SymbolTypeHolder {
         val view = inflater.inflate(R.layout.sdk_item_list_alpha_symbol_noraml, parent, false)
+        if (itemHeightPx > 0) {
+            view.layoutParams = RecyclerView.LayoutParams(
+                RecyclerView.LayoutParams.MATCH_PARENT, itemHeightPx)
+            view.setPadding(0, 0, 0, 0)
+        }
         return SymbolTypeHolder(view)
     }
 
@@ -41,7 +46,7 @@ class PrefixAdapter(context: Context?, private val mDatas: Array<String>) :
         var tvSymbolType: AutoScaleTextView = view.findViewById(android.R.id.text1)
         init {
             tvSymbolType.scaleMode = AutoScaleTextView.Mode.Proportional
-            tvSymbolType.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 26f * ThemeManager.prefs.keyboardFontSize.getValue() / 100f)
+            tvSymbolType.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 22f * ThemeManager.prefs.keyboardFontSize.getValue() / 100f)
             tvSymbolType.setTextColor(textColor)
             tvSymbolType.background = StateListDrawable().apply {
                 addState(

@@ -117,7 +117,12 @@ open class T9TextContainer(context: Context?, skbValue: Int = 0) : InputBaseCont
                 mRVLeftPrefix.removeFooterView(mLlAddSymbol)
             }
         }
-        val adapter = PrefixAdapter(context, prefixs)
+        // 左列默认一屏 6 个（标点/拼音同高），格子压小
+        val holder = mMajorView!!.getSoftKeyboard()
+            .getKeyByCode(InputModeSwitcher.USER_KEYCODE_LEFT_SYMBOL)
+        val itemH = if (holder != null && holder.height() > 0)
+            (holder.height() - 2 * mMajorView!!.getSoftKeyboard().keyYMargin) / 6 else 0
+        val adapter = PrefixAdapter(context, prefixs, itemH)
         mRVLeftPrefix.setAdapter(null)
         mRVLeftPrefix.setOnItemClickListener{ _: View?, position: Int ->
             if (!isPrefixs) {

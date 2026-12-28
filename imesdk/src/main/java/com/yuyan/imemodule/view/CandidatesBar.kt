@@ -71,6 +71,7 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
     private var isBarMenuEditMode: Boolean = false
     private var isBarMenuDragging: Boolean = false
     private var isMenuSettingActive: Boolean = false
+    private var isMenuState: Boolean = true // 菜单态工具栏压窄，候选态保持原高
 
     fun initialize(cvListener: CandidateViewListener) {
         mCvListener = cvListener
@@ -88,6 +89,15 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
             mComposingView = TextView(context).apply {
                 includeFontPadding = false
                 setPadding(dp(10), 0, dp(10), 0)
+                // 拼音串独立一栏：宽度随字母数伸缩，不挤候选词
+                isSingleLine = true
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                gravity = Gravity.CENTER_VERTICAL
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                    cornerRadius = dp(8).toFloat()
+                    setColor(ThemeManager.activeTheme.functionKeyBackgroundColor)
+                }
             }
             candidatesData = LinearLayout(context).apply {
                 gravity = Gravity.CENTER_VERTICAL
@@ -132,7 +142,11 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
             (mRVCandidates.parent as ViewGroup).removeView(mRVCandidates)
         }
         var candidatesHeight = instance.heightForCandidates
-        mComposingView.layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, instance.heightForcomposing)
+        mComposingView.maxWidth = instance.skbWidth
+        mComposingView.layoutParams = LinearLayout.LayoutParams(
+            LayoutParams.WRAP_CONTENT, instance.heightForcomposing).apply {
+            gravity = Gravity.START
+        }
         mRightArrowBtn.layoutParams = LinearLayout.LayoutParams(candidatesHeight, candidatesHeight, 0f).apply { marginEnd = dp(10) }
         candidatesData.layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, candidatesHeight)
         mRightArrowBtn.setOnClickListener { view: View ->
@@ -466,13 +480,21 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val heightMeasure = MeasureSpec.makeMeasureSpec(instance.heightForCandidatesArea, MeasureSpec.EXACTLY)
+        // 菜单态只占工具栏高度（图标+4dp），候选态保持拼音+候选原高，候选字号不受影响
+        val barHeight = if (isMenuState) instance.toolbarIconSize + dp(4)
+            else instance.heightForCandidatesArea
+        val heightMeasure = MeasureSpec.makeMeasureSpec(barHeight, MeasureSpec.EXACTLY)
         val widthMeasure = MeasureSpec.makeMeasureSpec(instance.skbWidth, MeasureSpec.EXACTLY)
         super.onMeasure(widthMeasure, heightMeasure)
     }
 
     private fun showViewVisibility(candidatesContainer: View) {
-        if(candidatesContainer === mCandidatesMenuContainer){
+        val menu = candidatesContainer === mCandidatesMenuContainer
+        if (menu != isMenuState) {
+            isMenuState = menu
+            requestLayout()
+        }
+        if(menu){
             mCandidatesMenuContainer.visibility = VISIBLE
             mCandidatesDataContainer.visibility = GONE
         } else {

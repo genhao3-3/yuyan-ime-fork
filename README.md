@@ -1,3 +1,31 @@
+# Yuyan IME Fork (Baidu-style T9)
+
+A personal fork of [gurecn/YuyanIme-android](https://github.com/gurecn/YuyanIme-android),
+licensed under BSD-3-Clause (see [LICENSE](./LICENSE); original copyright notice retained).
+This fork is not endorsed by the upstream author.
+
+## Fork changes
+
+- Baidu-style nine-key (T9) layout: left punctuation column / main keys / right column,
+  with adjustable column widths and key margins
+- Removed: fancy-text （火星文/花漾字）, traditional/simplified toggle and language menu,
+  double-pinyin schemes, handwriting, stroke input, physical-keyboard support, voice input
+- Larger key, punctuation, candidate and composing-pinyin text
+- Stronger key-press vibration mapping
+- Taller symbol category bar
+- Theme fixes: manual light/dark selection persists across IME switches and process
+  restarts; light/dark theme choices are written synchronously and materialized in prefs
+- Full-display bar off by default
+
+## Notes
+
+- The Rime engine core ships as a prebuilt closed-source native library from upstream
+  and is locked to the original package name `com.yuyan.pinyin`; the package name
+  therefore cannot be changed.
+- Fully offline, no network permission, same as upstream.
+
+---
+
 # 语燕输入法 · Android
 
 语燕输入法，取“雨燕”灵巧、敏捷之意，坚持“纯净、安全、轻快”，只为输入而存在。产品无广告、无冗余功能，基于 [Rime 引擎](https://github.com/rime/librime) 构建，完全离线运行，安装后按引导启用即可使用。支持九宫格、全键、双拼等输入方式，内置共享词库，提供候选联想、常用语、剪贴板历史与三档无痕模式；各端具体支持的输入方式与功能以本文功能说明及官网为准。

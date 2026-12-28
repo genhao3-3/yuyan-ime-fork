@@ -8,8 +8,16 @@ This fork is not endorsed by the upstream author.
 
 - Baidu-style nine-key (T9) layout: left punctuation column / main keys / right column,
   with adjustable column widths and key margins
-- Removed: fancy-text （火星文/花漾字）, traditional/simplified toggle and language menu,
-  double-pinyin schemes, handwriting, stroke input, physical-keyboard support, voice input
+- Removed a lot, honestly (this is a stripped-down personal build):
+  - fancy text （火星文/花漾字）
+  - traditional/simplified toggle and the language menu （繁简/语言菜单）
+  - all 7 double-pinyin schemes （双拼 7 套：小鹤、智能 ABC、自然码、紫光、微软、搜狗、乱序 17)
+  - handwriting input, including the closed-source handwriting library libyuyanwriting.so
+    and its character data （手写及字库）
+  - five-stroke input （五笔画）
+  - physical / external keyboard support （物理/外接键盘）
+  - the voice input page （语音页）
+  - APK size went from ~54 MB (official) down to ~36.8 MB as a result
 - Larger key, punctuation, candidate and composing-pinyin text
 - Stronger key-press vibration mapping
 - Taller symbol category bar

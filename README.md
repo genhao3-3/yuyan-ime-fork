@@ -43,15 +43,6 @@ This fork is not endorsed by the upstream author.
 - 官网与完整介绍：<https://www.emzz.cn/>
 - 隐私政策：<https://www.emzz.cn/privacypolicy.html>（仓库内镜像：[privacypolicy.md](./privacypolicy.md)）
 
-## 三端一览
-
-三端各自成仓，共用同一套 Rime 引擎与词库，均为 **clone 即可构建**：
-
-| 平台 | 包名 | 形态 | 仓库 |
-|---|---|---|---|
-| Android | `com.yuyan.pinyin` | 输入法服务 | [daialing/yuyan-ime-fork](https://github.com/daialing/yuyan-ime-fork)（本仓库，fork 自 gurecn/YuyanIme-android） |
-| iOS | `com.yuyan.pinyin` | 主应用 + 键盘扩展 | [gurecn/YuyanIme-iOS](https://github.com/gurecn/YuyanIme-iOS) |
-| HarmonyOS | `com.yuyan.pinyin.hm` | 输入法定制扩展 | [gurecn/YuyanIme-ohos](https://github.com/gurecn/YuyanIme-ohos) |
 
 ## 安装
 

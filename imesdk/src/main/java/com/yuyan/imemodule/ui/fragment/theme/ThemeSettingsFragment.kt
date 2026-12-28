@@ -38,10 +38,10 @@ class ThemeSettingsFragment : SettingsPageFragment() {
         page.sectionTitle(R.string.section_theme)
         page.card(
             page.switchRow(title = R.string.follow_system_day_night_theme, pref = prefs.followSystemDayNightTheme, summary = R.string.follow_system_day_night_theme_summary),
-            page.valueRow(title = R.string.light_mode_theme, value = { prefs.lightModeTheme.getValue().name }, enableWhen = { prefs.followSystemDayNightTheme.getValue() }) {
+            page.valueRow(title = R.string.light_mode_theme, value = { prefs.lightModeTheme.getValue().name }) {
                 showThemeDialog(R.string.light_mode_theme, prefs.lightModeTheme)
             },
-            page.valueRow(title = R.string.dark_mode_theme, value = { prefs.darkModeTheme.getValue().name }, enableWhen = { prefs.followSystemDayNightTheme.getValue() }) {
+            page.valueRow(title = R.string.dark_mode_theme, value = { prefs.darkModeTheme.getValue().name }) {
                 showThemeDialog(R.string.dark_mode_theme, prefs.darkModeTheme)
             }
         )
@@ -111,6 +111,7 @@ class ThemeSettingsFragment : SettingsPageFragment() {
                 adapter.selectedTheme?.let {
                     if (pref.getValue().name != it.name) {
                         pref.setValue(it)
+                        if (!ThemeManager.prefs.followSystemDayNightTheme.getValue()) ThemeManager.setNormalModeTheme(it)
                         page.refreshBindings()
                     }
                 }

@@ -123,7 +123,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val leftColumnWidth = int(
             R.string.left_column_width,
             "left_column_width",
-            15,
+            13,
             8,
             20,
             "%",
@@ -133,7 +133,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val rightColumnWidth = int(
             R.string.right_column_width,
             "right_column_width",
-            15,
+            13,
             8,
             20,
             "%",

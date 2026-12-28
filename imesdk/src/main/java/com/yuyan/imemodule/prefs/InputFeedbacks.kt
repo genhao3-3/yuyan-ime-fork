@@ -21,8 +21,8 @@ object InputFeedbacks {
     private val hasAmplitudeControl = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && vibrator.hasAmplitudeControl()
 
     // 2-6 档位对应弱、较弱、适中、较强、强
-    private val vibrationDurations = longArrayOf(10L, 12L, 15L, 18L, 22L)
-    private val vibrationAmplitudes = intArrayOf(90, 130, 175, 215, 255)
+    private val vibrationDurations = longArrayOf(18L, 24L, 30L, 38L, 48L)
+    private val vibrationAmplitudes = intArrayOf(160, 200, 230, 255, 255)
 
     private val soundPool: SoundPool by lazy {
         SoundPool.Builder()
@@ -57,7 +57,7 @@ object InputFeedbacks {
                 val flags = HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING or
                     HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING
                 val handled = view?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, flags) ?: false
-                if (!handled) vibrate(10L, 128)
+                if (!handled) vibrate(24L, 200)
             }
             else -> {
                 val index = level - 2

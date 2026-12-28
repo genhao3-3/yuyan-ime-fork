@@ -39,6 +39,7 @@ fun onSettingsMenuClick(inputView: InputView, skbMenuMode: SkbMenuMode) {
         }
         SkbMenuMode.DarkTheme -> {
             val theme = (if (ThemeManager.activeTheme.isDark) ThemeManager.prefs.lightModeTheme else ThemeManager.prefs.darkModeTheme).getValue()
+            ThemeManager.prefs.followSystemDayNightTheme.setValue(false)
             ThemeManager.setNormalModeTheme(theme)
             KeyboardManager.instance.clearKeyboard()
             KeyboardManager.instance.switchKeyboard()

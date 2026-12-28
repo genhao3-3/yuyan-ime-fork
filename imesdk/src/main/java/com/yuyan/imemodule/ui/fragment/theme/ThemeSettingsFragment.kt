@@ -101,7 +101,14 @@ class ThemeSettingsFragment : SettingsPageFragment() {
             minimumHeight = Int.MAX_VALUE
         }
         val allThemes = ThemeManager.getAllThemes()
-        val adapter = SimpleThemeListAdapter(allThemes).apply {
+        val adapter = object : SimpleThemeListAdapter<com.yuyan.imemodule.data.theme.Theme>(allThemes) {
+            override fun onClick(theme: com.yuyan.imemodule.data.theme.Theme) {
+                // fork batch3: persist immediately on tap, do not rely on OK button
+                pref.setValue(theme)
+                if (!ThemeManager.prefs.followSystemDayNightTheme.getValue()) ThemeManager.setNormalModeTheme(theme)
+                page.refreshBindings()
+            }
+        }.apply {
             selected = allThemes.indexOfFirst { it.name == pref.getValue().name }
         }
         view.adapter = adapter
@@ -109,11 +116,9 @@ class ThemeSettingsFragment : SettingsPageFragment() {
             .setTitle(titleRes)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 adapter.selectedTheme?.let {
-                    if (pref.getValue().name != it.name) {
-                        pref.setValue(it)
-                        if (!ThemeManager.prefs.followSystemDayNightTheme.getValue()) ThemeManager.setNormalModeTheme(it)
-                        page.refreshBindings()
-                    }
+                    pref.setValue(it)
+                    if (!ThemeManager.prefs.followSystemDayNightTheme.getValue()) ThemeManager.setNormalModeTheme(it)
+                    page.refreshBindings()
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)

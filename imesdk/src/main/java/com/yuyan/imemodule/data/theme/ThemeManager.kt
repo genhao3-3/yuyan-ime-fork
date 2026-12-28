@@ -130,6 +130,10 @@ object ThemeManager {
         prefs.managedPreferences.values.forEach {
             it.registerOnChangeListener(onThemePrefsChange)
         }
+        // fork batch3: ensure theme keys are physically persisted, not just defaults
+        prefs.lightModeTheme.setValue(prefs.lightModeTheme.getValue())
+        prefs.darkModeTheme.setValue(prefs.darkModeTheme.getValue())
+        prefs.normalModeTheme.setValue(prefs.normalModeTheme.getValue())
         _activeTheme = evaluateActiveTheme()
     }
 

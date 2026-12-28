@@ -9,6 +9,6 @@ object CustomConstant {
     const val SCHEMA_ZH_QWERTY = "pinyin" // 拼音全键
     const val SCHEMA_EN = "english"         // 英语方案
     const val CURRENT_RIME_DICT_DATA_VERSIOM = 20261216
-    const val YUYAN_IME_REPO = "https://github.com/gurecn/YuyanIme-android"
-    const val FEEDBACK_TXC_REPO = "https://github.com/gurecn/YuyanIme-android/issues"
+    const val YUYAN_IME_REPO = "https://github.com/daialing/yuyan-ime-fork"
+    const val FEEDBACK_TXC_REPO = "https://github.com/daialing/yuyan-ime-fork/issues"
 }

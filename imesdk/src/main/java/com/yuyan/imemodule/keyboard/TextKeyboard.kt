@@ -144,8 +144,14 @@ open class TextKeyboard(context: Context?) : BaseKeyboardView(context){
             canvas?.clipRect(mDirtyRect)
             canvas?.drawColor(0x00000000, PorterDuff.Mode.CLEAR)
             val env = instance
-            mNormalKeyTextSize = env.keyTextSize
-            mNormalKeyTextSizeSmall = env.keyTextSmallSize
+            // 全键盘(26键)键位窄、字母显小，单独放大；九键字号不动。仍随键盘字体设置联动(env已含比例)
+            if (InputModeSwitcher.isQwert) {
+                mNormalKeyTextSize = (env.keyTextSize * 1.35f).toInt()
+                mNormalKeyTextSizeSmall = (env.keyTextSmallSize * 1.2f).toInt()
+            } else {
+                mNormalKeyTextSize = env.keyTextSize
+                mNormalKeyTextSizeSmall = env.keyTextSmallSize
+            }
             val keyXMargin = mSoftKeyboard!!.keyXMargin
             val keyYMargin = if(skbStyleMode == SkbStyleMode.Google && InputModeSwitcher.isQwert) mSoftKeyboard!!.keyYMargin * 1.5
                 else mSoftKeyboard!!.keyYMargin

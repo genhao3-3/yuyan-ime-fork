@@ -1,6 +1,7 @@
 package com.yuyan.imemodule.view
 
 import android.content.Context
+import android.graphics.Color
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
@@ -60,6 +61,7 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
     private lateinit var mHeaderBackBtn: ImageView
     private lateinit var mHeaderTitle: TextView
     private lateinit var mLlContainer: LinearLayout
+    private lateinit var mWatermark: View
     private lateinit var mCandidatesAdapter: CandidatesBarAdapter
     private lateinit var mRVContainerMenu:RecyclerView   // 候选词栏菜单
     private lateinit var mCandidatesMenuAdapter: CandidatesMenuAdapter
@@ -213,9 +215,11 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
             mMenuRightArrowBtn.setOnClickListener { _: View ->
                 mCvListener.onClickMenu(if (isBarMenuEditMode) SkbMenuMode.SettingsMenu else SkbMenuMode.CloseSKB)
             }
+            mWatermark = View(context) // 通用版无水印，空白占位保持工具栏布局
             mCandidatesMenuContainer.addView(mHeaderContainer)
             mCandidatesMenuContainer.addView(mIvMenuSetting)
             mCandidatesMenuContainer.addView(mLlContainer)
+            mCandidatesMenuContainer.addView(mWatermark)
             mCandidatesMenuContainer.addView(mRVContainerMenu)
             mCandidatesMenuContainer.addView(mMenuRightArrowBtn)
             this.addView(
@@ -232,7 +236,8 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
         mHeaderTitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 17f)
         mMenuRightArrowBtn.layoutParams = LinearLayout.LayoutParams(menuHeight, menuHeight, 0f).apply { marginEnd = dp(10) }
         mLlContainer.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, menuHeight,0f)
-        mRVContainerMenu.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, menuHeight, 1f)
+        mWatermark.layoutParams = LinearLayout.LayoutParams(0, menuHeight, 1f)
+        mRVContainerMenu.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, menuHeight, 0f)
         updateBarMenuArrowIcon()
         mCandidatesMenuAdapter.notifyChanged()  // 点击下拉菜单后，需要刷新菜单栏
     }

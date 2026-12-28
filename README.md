@@ -36,12 +36,13 @@ This fork is not endorsed by the upstream author.
 
 # 语燕输入法 · Android
 
-语燕输入法，取“雨燕”灵巧、敏捷之意，坚持“纯净、安全、轻快”，只为输入而存在。产品无广告、无冗余功能，基于 [Rime 引擎](https://github.com/rime/librime) 构建，完全离线运行，安装后按引导启用即可使用。支持九宫格、全键输入方式（百度九键布局），内置共享词库，提供候选联想、常用语、剪贴板历史与三档无痕模式；各端具体支持的输入方式与功能以本文功能说明及官网为准。
+这是上游语燕输入法 Android 版的个人 fork，只做 Android，没有官网、没有应用市场上架、没有其他端。基于 Rime 引擎，完全离线运行；九宫格采用百度九键布局，也支持全键。提供候选联想、常用语、剪贴板历史与三档无痕模式，功能以本文说明为准。
 
-语燕输入法坚持最小必要权限原则：不申请网络、存储、位置、辅助功能等权限，仅使用输入法工作所需的系统能力，具体以各端隐私政策为准。输入过程不发起网络请求，不采集、不上传任何输入内容；用户词频等数据仅保存在本机，敏感场景可开启无痕模式。只为输入而存在，更纯净、更安全、更高效。
+不申请网络、存储、位置、辅助功能等权限（清单里只有震动权限），不发起网络请求，不采集、不上传输入内容；用户词频等数据仅保存在本机，敏感场景可开启无痕模式。上游隐私政策原文见 [privacypolicy.md](./privacypolicy.md)，其中开发者信息为上游作者。
 
-- 官网与完整介绍：<https://www.emzz.cn/>
-- 隐私政策：<https://www.emzz.cn/privacypolicy.html>（仓库内镜像：[privacypolicy.md](./privacypolicy.md)）
+| 百度九键（实拍） | 按键效果设置（实拍） |
+|---|---|
+| <img src="images/screenshot-t9.jpg" width="300" alt="百度九键布局"> | <img src="images/screenshot-settings.jpg" width="300" alt="按键效果设置"> |
 
 
 ## 安装
@@ -62,17 +63,16 @@ This fork is not endorsed by the upstream author.
 
 本 fork 已删除：火星文/花漾字、繁简转换与语言菜单、双拼、手写、五笔画、物理/外接键盘支持、语音设置页。
 
-逐项功能与三端差异见官网。
 
 ## 目录结构
 
 ```
-YuyanIme/
+yuyan-ime-fork/
 ├── app/          应用壳：Application、输入法声明、method.xml
 ├── imesdk/       输入法核心：键盘 UI、候选与方案管理、词库与预编译库
 │   ├── libs/                         libyuyanime.so
 │   └── src/main/assets/rime/         编译好的词库（build/*.bin）与 opencc 映射
-├── images/       文档配图与下载二维码
+├── images/       实拍截图与下载二维码
 └── keystore/     签名材料（已 gitignore，不入库）
 ```
 
@@ -84,19 +84,18 @@ Gradle 侧两个模块：`:app` 依赖 `:imesdk`（见 `settings.gradle`）。
 
 | 项 | 值 |
 |---|---|
-| JDK | OpenJDK 17 |
+| JDK | OpenJDK 17 或 21（本 fork 以 21 编译验证） |
 | Gradle | 8.13（wrapper 自带，无需本机安装） |
 | Android Gradle Plugin | 8.12.2 |
 | Kotlin | 2.3.0 |
 | compileSdk / targetSdk / minSdk | 36 / 36 / 23 |
-| IDE | Android Studio Rabbit 2 2026.2.2 |
 
 ### 命令行
 
 ```sh
-git clone git@github.com:gurecn/YuyanIme-android.git
-cd YuyanIme-android
-export ANDROID_HOME=~/Library/Android/sdk   # Windows 改成自己的 SDK 路径
+git clone https://github.com/daialing/yuyan-ime-fork.git
+cd yuyan-ime-fork
+export ANDROID_HOME=~/android-sdk   # 改成自己的 SDK 路径
 ./gradlew assembleDebug
 ```
 
@@ -112,9 +111,9 @@ export ANDROID_HOME=~/Library/Android/sdk   # Windows 改成自己的 SDK 路径
 
 ```properties
 storeFile=keystore/your-release.jks
-storePassword=testPassword
+storePassword=<your-store-password>
 keyAlias=testalias
-keyPassword=testPassword
+keyPassword=<your-key-password>
 ```
 
 `keystore/` 整个目录已在 `.gitignore` 中，**不要提交任何密钥材料**。
@@ -126,7 +125,7 @@ keyPassword=testPassword
 
 ## 许可证与授权声明
 
-本仓库源码依据 [BSD-3-Clause License](./LICENSE) **永久免费开源**（含商用，无需公开你的项目源码），采用**双授权模式**：
+上游源码依据 [BSD-3-Clause License](./LICENSE) 开源（含商用），上游采用双授权模式，本 fork 沿用其声明：
 
 **一、开源代码（BSD 3-Clause）** — 可自由使用、研究、修改、分发本仓库公开源码，分发时需保留版权声明与免责声明。
 
@@ -135,7 +134,7 @@ keyPassword=testPassword
 - *未获商业授权*：可集成调试、测试、试用；**不得擅自修改或更换应用包名**，否则核心验证失败，输入功能无法初始化。
 - *获得商业授权*：为你指定的包名提供专属预编译库，解除试用期与包名绑定限制。
 
-上述限制**仅针对我们分发的闭源 `.so`**。本仓库公开的是上层调用框架与接口层代码，**不含**对 librime 核心的优化与修改；若需不受包名限制的核心库，可自行改造上游 [librime](https://github.com/rime/librime)（同为 BSD 3-Clause），或联系作者获取商业授权版本。
+上述限制**仅针对上游分发的闭源 `.so`**。本仓库公开的是上层调用框架与接口层代码，**不含**对 librime 核心的优化与修改；若需不受包名限制的核心库，可自行改造上游 [librime](https://github.com/rime/librime)（同为 BSD 3-Clause），或联系上游作者获取商业授权版本。
 
 上游 librime 的完整版权声明见 [NOTICE](./NOTICE)。
 
@@ -150,9 +149,4 @@ keyPassword=testPassword
 
 ## 反馈与联系
 
-遇到问题欢迎提 [issue](https://github.com/gurecn/YuyanIme-android/issues)、应用内反馈或邮件：<gurecn@163.com>。  
-更多资源：<https://github.com/gurecn>
-
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=gurecn/YuyanIme-android&type=Date)](https://star-history.com/#gurecn/YuyanIme-android&Date)
+本 fork 的问题提 [issue](https://github.com/daialing/yuyan-ime-fork/issues)。上游问题请去上游仓库反馈。

@@ -47,7 +47,7 @@ This fork is not endorsed by the upstream author.
 
 ## 安装
 
-- 直接下载安装包：[GitHub Releases](https://github.com/daialing/yuyan-ime-fork/releases)。
+- 直接下载安装包：[GitHub Releases](https://github.com/genhao3-3/yuyan-ime-fork/releases)。
 
 扫码下载：
 
@@ -93,7 +93,7 @@ Gradle 侧两个模块：`:app` 依赖 `:imesdk`（见 `settings.gradle`）。
 ### 命令行
 
 ```sh
-git clone https://github.com/daialing/yuyan-ime-fork.git
+git clone https://github.com/genhao3-3/yuyan-ime-fork.git
 cd yuyan-ime-fork
 export ANDROID_HOME=~/android-sdk   # 改成自己的 SDK 路径
 ./gradlew assembleDebug
@@ -149,4 +149,4 @@ keyPassword=<your-key-password>
 
 ## 反馈与联系
 
-本 fork 的问题提 [issue](https://github.com/daialing/yuyan-ime-fork/issues)。上游问题请去上游仓库反馈。
+本 fork 的问题提 [issue](https://github.com/genhao3-3/yuyan-ime-fork/issues)。上游问题请去上游仓库反馈。

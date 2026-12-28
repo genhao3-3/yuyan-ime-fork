@@ -36,7 +36,7 @@ This fork is not endorsed by the upstream author.
 
 # 语燕输入法 · Android
 
-语燕输入法，取“雨燕”灵巧、敏捷之意，坚持“纯净、安全、轻快”，只为输入而存在。产品无广告、无冗余功能，基于 [Rime 引擎](https://github.com/rime/librime) 构建，完全离线运行，安装后按引导启用即可使用。支持九宫格、全键、双拼等输入方式，内置共享词库，提供候选联想、常用语、剪贴板历史与三档无痕模式；各端具体支持的输入方式与功能以本文功能说明及官网为准。
+语燕输入法，取“雨燕”灵巧、敏捷之意，坚持“纯净、安全、轻快”，只为输入而存在。产品无广告、无冗余功能，基于 [Rime 引擎](https://github.com/rime/librime) 构建，完全离线运行，安装后按引导启用即可使用。支持九宫格、全键输入方式（百度九键布局），内置共享词库，提供候选联想、常用语、剪贴板历史与三档无痕模式；各端具体支持的输入方式与功能以本文功能说明及官网为准。
 
 语燕输入法坚持最小必要权限原则：不申请网络、存储、位置、辅助功能等权限，仅使用输入法工作所需的系统能力，具体以各端隐私政策为准。输入过程不发起网络请求，不采集、不上传任何输入内容；用户词频等数据仅保存在本机，敏感场景可开启无痕模式。只为输入而存在，更纯净、更安全、更高效。
 
@@ -49,14 +49,13 @@ This fork is not endorsed by the upstream author.
 
 | 平台 | 包名 | 形态 | 仓库 |
 |---|---|---|---|
-| Android | `com.yuyan.pinyin` | 输入法服务 | [gurecn/YuyanIme-android](https://github.com/gurecn/YuyanIme-android)（本仓库） |
+| Android | `com.yuyan.pinyin` | 输入法服务 | [daialing/yuyan-ime-fork](https://github.com/daialing/yuyan-ime-fork)（本仓库，fork 自 gurecn/YuyanIme-android） |
 | iOS | `com.yuyan.pinyin` | 主应用 + 键盘扩展 | [gurecn/YuyanIme-iOS](https://github.com/gurecn/YuyanIme-iOS) |
 | HarmonyOS | `com.yuyan.pinyin.hm` | 输入法定制扩展 | [gurecn/YuyanIme-ohos](https://github.com/gurecn/YuyanIme-ohos) |
 
 ## 安装
 
-- 直接下载安装包：[GitHub Releases](https://github.com/gurecn/YuyanIme-android/releases)。
-- 应用市场：[华为应用市场](https://appgallery.huawei.com/app/C120082121)**已上架**；Google Play 处于**封闭测试**，按 [申请加入说明](https://github.com/gurecn/YuyanIme-android/discussions/949) 参加后再安装。
+- 直接下载安装包：[GitHub Releases](https://github.com/daialing/yuyan-ime-fork/releases)。
 
 扫码下载：
 
@@ -66,9 +65,11 @@ This fork is not endorsed by the upstream author.
 
 ## 功能概览
 
-全拼（九宫格 / 全键）、双拼（小鹤、智能 ABC、自然码、紫光、微软、搜狗、乱序 17）、手写、五笔画、智能英文；
-单手键盘、悬浮键盘、键盘尺寸与位置调节、空格滑动移动光标、键盘数字行、按键音效与振动、候选字号五档、深色主题自动切换；
-主题与皮肤、剪贴板联想、常用语、符号与花漾字、用户数据导出 / 导入、全面屏导航栏优化、隐藏输入法图标。
+全拼（九宫格 / 全键，百度九键布局：左列标点、右列退格/回车/表情/123、底行中英/空格/符号）、智能英文；
+单手键盘、悬浮键盘、键盘尺寸与位置调节、九键列宽调节、空格滑动移动光标、键盘数字行、按键音效与振动、候选字号五档、深色主题自动切换；
+主题与皮肤、剪贴板联想、常用语、符号、用户数据导出 / 导入、全面屏导航栏优化、隐藏输入法图标。
+
+本 fork 已删除：火星文/花漾字、繁简转换与语言菜单、双拼、手写、五笔画、物理/外接键盘支持、语音设置页。
 
 逐项功能与三端差异见官网。
 
@@ -78,7 +79,7 @@ This fork is not endorsed by the upstream author.
 YuyanIme/
 ├── app/          应用壳：Application、输入法声明、method.xml
 ├── imesdk/       输入法核心：键盘 UI、候选与方案管理、词库与预编译库
-│   ├── libs/                         libyuyanime.so / libyuyanwriting.so
+│   ├── libs/                         libyuyanime.so
 │   └── src/main/assets/rime/         编译好的词库（build/*.bin）与 opencc 映射
 ├── images/       文档配图与下载二维码
 └── keystore/     签名材料（已 gitignore，不入库）

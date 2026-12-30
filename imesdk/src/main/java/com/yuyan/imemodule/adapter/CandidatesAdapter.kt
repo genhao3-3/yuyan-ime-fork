@@ -32,7 +32,7 @@ class CandidatesAdapter(context: Context?) :
     }
 
     override fun onBindViewHolder(holder: SymbolHolder, position: Int) {
-        // 常用字过滤：显示下标映射回引擎原下标再选词
+        // 常用字优先排序：显示下标映射回引擎原下标再选词
         val originalIndex = CommonCharFilter.originalIndex(position)
         if (originalIndex < 0) return
         holder.textView.text = DictDecoder.candidates[originalIndex].text

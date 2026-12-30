@@ -43,7 +43,7 @@ class CandidatesBarAdapter(context: Context?) :
 
     override fun onBindViewHolder(holder: SymbolHolder, position: Int) {
         if(DictDecoder.isCandidatesEmpty) return
-        // 常用字过滤：position 是显示下标，文本/点击都映射回引擎原下标
+        // 常用字优先排序：position 是显示下标，文本/点击都映射回引擎原下标
         val originalIndex = CommonCharFilter.originalIndex(position)
         if (originalIndex < 0) return
         holder.textView.text = DictDecoder.candidates[originalIndex].text

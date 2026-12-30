@@ -483,7 +483,7 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
      * 获取激活的候选词
      */
     fun getActiveCandNo():Int {
-        // 常用字过滤开启时，空格/回车默认选第一个显示候选（映射回原下标）
+        // 常用字优先开启时，空格/回车默认选排序后第一个候选（映射回原下标）
         return if(activeCandNo > 0) activeCandNo -1 else com.yuyan.imemodule.service.CommonCharFilter.firstOriginalIndex()
     }
 

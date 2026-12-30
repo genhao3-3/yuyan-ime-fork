@@ -189,6 +189,10 @@
     <string name="common_chars_only">只显示常用字</string>
     <string name="common_chars_only_summary">候选只显示常用字，含生僻字的不显示；全被过滤时回退显示</string>
     <string name="my_stickers">我的表情</string>
+    <string name="emoji_tab_order_1">表情页签第1位</string>
+    <string name="emoji_tab_order_2">表情页签第2位</string>
+    <string name="emoji_tab_order_3">表情页签第3位</string>
+    <string name="emoji_tab_order_4">表情页签第4位</string>
     <string name="swipe_move_cursor_speed">触发移动光标所需距离</string>
     <string name="keyboard_menu_float">悬浮键盘</string>
 

@@ -239,6 +239,7 @@ class SymbolContainer(context: Context) : BaseContainer(context) {
             showStickerPage = true,
             onStickerClick = { file ->
                 InputFeedbacks.clickFeedback(this)
+                com.yuyan.imemodule.sticker.StickerStore.recordRecent(context, file)
                 inputView.sendSticker(file)
             },
             onAddSticker = {
@@ -250,14 +251,15 @@ class SymbolContainer(context: Context) : BaseContainer(context) {
                 } catch (e: Exception) {
                     android.widget.Toast.makeText(context, "无法打开文件选择", android.widget.Toast.LENGTH_SHORT).show()
                 }
-            }
+            },
+            pageKeys = if (mShowType == SymbolMode.Emoticon) null else com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.pageKeys(mSymbolsEmoji.keys)
         )
         currentPagerAdapter = pagerAdapter
         mVPSymbolsView.adapter = pagerAdapter
-        val data = mSymbolsEmoji.keys.toList()
+        val data = if (mShowType == SymbolMode.Emoticon) mSymbolsEmoji.keys.toList() else com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.pageKeys(mSymbolsEmoji.keys)
         TabLayoutMediator(tabLayout, mVPSymbolsView) { tab, position ->
             tab.view.background = null
-            if (position < data.size) {
+            if (position < data.size && data[position] != com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.MINE) {
                 tab.setCustomView(ImageView(context).apply {
                     setImageDrawable(ContextCompat.getDrawable(context,data[position]).apply {
                         this?.setTint(activeTheme.keyTextColor)

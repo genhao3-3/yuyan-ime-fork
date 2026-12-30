@@ -38,6 +38,24 @@ object StickerStore {
     fun uriFor(context: Context, file: File): Uri =
         FileProvider.getUriForFile(context, context.packageName + ".sticker.fileprovider", file)
 
+    /** 最近发送的自定义表情：文件名列表存 prefs，新发的排最前，上限 30。 */
+    fun recordRecent(context: Context, file: File) {
+        try {
+            val prefs = context.getSharedPreferences("sticker_recent", Context.MODE_PRIVATE)
+            val names = (prefs.getString("names", "") ?: "").split("|").filter { it.isNotBlank() }.toMutableList()
+            names.remove(file.name); names.add(0, file.name)
+            prefs.edit().putString("names", names.take(30).joinToString("|")).apply()
+        } catch (e: Exception) { Log.e("StickerStore", "recordRecent failed", e) }
+    }
+
+    fun recentFiles(context: Context): List<File> {
+        return try {
+            val prefs = context.getSharedPreferences("sticker_recent", Context.MODE_PRIVATE)
+            (prefs.getString("names", "") ?: "").split("|").filter { it.isNotBlank() }
+                .map { File(dir(context), it) }.filter { it.isFile }
+        } catch (e: Exception) { emptyList() }
+    }
+
     fun delete(file: File): Boolean = try {
         file.delete()
     } catch (e: Exception) {
@@ -45,16 +63,17 @@ object StickerStore {
     }
 
     /**
-     * 把文件选择器选中的图片复制进私有目录。返回成功导入数量。
+     * 把文件选择器选中的图片复制进私有目录。返回 (成功, 失败) 数量。
      * 扩展名优先取原文件名，其次按 MIME 推断；不支持的类型跳过。
      */
-    fun importUris(context: Context, uris: List<Uri>): Int {
+    fun importUris(context: Context, uris: List<Uri>): Pair<Int, Int> {
         var count = 0
+        var failed = 0
         val targetDir = dir(context)
         for (uri in uris) {
             try {
                 val mime = context.contentResolver.getType(uri)
-                if (mime != null && !mime.startsWith("image/")) continue
+                if (mime != null && !mime.startsWith("image/")) { failed++; continue }
                 val displayName = queryDisplayName(context, uri)
                 var ext = displayName?.substringAfterLast('.', "")?.lowercase().orEmpty()
                 if (ext !in SUPPORTED_EXTENSIONS) {
@@ -71,7 +90,8 @@ object StickerStore {
                     dest = File(targetDir, "${System.currentTimeMillis()}_${base}_$suffix.$ext")
                     suffix++
                 }
-                val input = context.contentResolver.openInputStream(uri) ?: continue
+                val input = context.contentResolver.openInputStream(uri)
+                if (input == null) { failed++; continue }
                 input.use { ins ->
                     FileOutputStream(dest).use { out -> ins.copyTo(out) }
                 }
@@ -89,12 +109,14 @@ object StickerStore {
                     }
                     count++
                     Log.i("StickerStore", "imported " + dest.name)
-                } else dest.delete()
+                } else { dest.delete(); failed++ }
             } catch (e: Exception) {
+                failed++
                 Log.e("StickerStore", "import failed uri=" + uri, e)
             }
         }
-        return count
+        Log.i("StickerStore", "import done ok=" + count + " failed=" + failed + " total=" + uris.size)
+        return count to failed
     }
 
     private fun sniffExtension(file: File): String? = try {

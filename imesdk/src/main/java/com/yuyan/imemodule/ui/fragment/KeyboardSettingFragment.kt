@@ -111,7 +111,27 @@ class KeyboardSettingFragment : SettingsPageFragment() {
         page.card(
             page.switchRow(R.string.usagi_overlay, prefs.usagiOverlay, summary = R.string.usagi_overlay_summary),
             page.sliderRow(R.string.usagi_opacity, prefs.usagiOpacity, 10, 100, step = 5, unit = "%"),
-            page.switchRow(R.string.common_chars_only, prefs.commonCharsOnly, summary = R.string.common_chars_only_summary)
+            page.switchRow(R.string.common_chars_only, prefs.commonCharsOnly, summary = R.string.common_chars_only_summary),
+            page.stringChoiceRow(R.string.emoji_tab_order_1,
+                { com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.current()[0] },
+                { com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.setPosition(0, it) },
+                com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.NAMES,
+                com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.LABELS),
+            page.stringChoiceRow(R.string.emoji_tab_order_2,
+                { com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.current()[1] },
+                { com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.setPosition(1, it) },
+                com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.NAMES,
+                com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.LABELS),
+            page.stringChoiceRow(R.string.emoji_tab_order_3,
+                { com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.current()[2] },
+                { com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.setPosition(2, it) },
+                com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.NAMES,
+                com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.LABELS),
+            page.stringChoiceRow(R.string.emoji_tab_order_4,
+                { com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.current()[3] },
+                { com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.setPosition(3, it) },
+                com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.NAMES,
+                com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.LABELS)
         )
 
         page.addBinding {

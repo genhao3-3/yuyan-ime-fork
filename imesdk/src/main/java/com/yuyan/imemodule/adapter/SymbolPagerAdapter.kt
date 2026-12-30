@@ -14,6 +14,7 @@ import com.yuyan.imemodule.database.DataBaseKT
 import com.yuyan.imemodule.prefs.behavior.SymbolMode
 import com.yuyan.imemodule.manager.layout.CustomFlexboxLayoutManager
 import com.yuyan.imemodule.sticker.StickerPageView
+import com.yuyan.imemodule.sticker.StickerStore
 import java.io.File
 
 /**
@@ -27,10 +28,12 @@ class SymbolPagerAdapter(
     private val onClickSymbol: (String, Int) -> Unit,
     private val showStickerPage: Boolean = false,
     private val onStickerClick: (File) -> Unit = {},
-    private val onAddSticker: () -> Unit = {}
+    private val onAddSticker: () -> Unit = {},
+    private val pageKeys: List<Int>? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     private val mContext: Context = context
     private var stickerPageView: StickerPageView? = null
+    private var recentRv: RecyclerView? = null
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val emojiGroupRv: RecyclerView = view.findViewById(R.id.emojiGroupRv)
@@ -39,7 +42,7 @@ class SymbolPagerAdapter(
     inner class StickerHolder(val page: StickerPageView) : RecyclerView.ViewHolder(page)
 
     override fun getItemViewType(position: Int): Int =
-        if (showStickerPage && position == mDatas.size) TYPE_STICKER else TYPE_SYMBOL
+        if (showStickerPage && pageKeys != null && pageKeys.getOrNull(position) == com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.MINE) TYPE_STICKER else if (showStickerPage && pageKeys == null && position == mDatas.size) TYPE_STICKER else TYPE_SYMBOL
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         return if (viewType == TYPE_STICKER) {
@@ -57,7 +60,7 @@ class SymbolPagerAdapter(
     }
 
     override fun getItemCount(): Int {
-        return mDatas.size + if (showStickerPage) 1 else 0
+        return pageKeys?.size ?: (mDatas.size + if (showStickerPage) 1 else 0)
     }
 
     /** 添加表情回来后刷新「我的表情」页。
@@ -67,6 +70,26 @@ class SymbolPagerAdapter(
     fun refreshStickerPage() {
         if (!showStickerPage) return
         stickerPageView?.refresh()
+        recentRv?.let { bindRecent(it) }
+    }
+
+    private fun bindRecent(rv: RecyclerView) {
+        val stickers = StickerStore.recentFiles(mContext)
+        val emojis = if (viewType != SymbolMode.Symbol)
+            DataBaseKT.instance.usedSymbolDao().getAllSymbolEmoji().map { it.symbol }
+        else DataBaseKT.instance.usedSymbolDao().getAllUsedSymbol().map { it.symbol }
+        val manager = CustomFlexboxLayoutManager(mContext)
+        manager.flexDirection = FlexDirection.ROW
+        manager.flexWrap = FlexWrap.WRAP
+        manager.justifyContent = JustifyContent.SPACE_AROUND
+        rv.layoutManager = manager
+        rv.adapter = if (stickers.isEmpty() && emojis.isEmpty()) {
+            SymbolAdapter(mContext, viewType, 0, onClickSymbol).also {
+                it.mDatas = mDatas[mDatas.keys.toList()[1]]
+            }
+        } else {
+            RecentMixedAdapter(mContext, stickers, emojis, onStickerClick, onClickSymbol)
+        }
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
@@ -75,7 +98,12 @@ class SymbolPagerAdapter(
             return
         }
         holder as ViewHolder
-        val item = when (val key = mDatas.keys.toList()[position]) {
+        if (showStickerPage && (pageKeys?.getOrNull(position) ?: mDatas.keys.toList().getOrNull(position)) == R.drawable.icon_emojibar_recents) {
+            recentRv = holder.emojiGroupRv
+            bindRecent(holder.emojiGroupRv)
+            return
+        }
+        val item = when (val key = pageKeys?.getOrNull(position) ?: mDatas.keys.toList()[position]) {
             R.drawable.icon_emojibar_recents -> {
                 if (viewType != SymbolMode.Symbol) DataBaseKT.instance.usedSymbolDao().getAllSymbolEmoji().map { it.symbol }.takeIf { it.isNotEmpty() } ?: mDatas[mDatas.keys.toList()[1]]
                 else DataBaseKT.instance.usedSymbolDao().getAllUsedSymbol().map { it.symbol }.takeIf { it.isNotEmpty() } ?: mDatas[mDatas.keys.toList()[1]]

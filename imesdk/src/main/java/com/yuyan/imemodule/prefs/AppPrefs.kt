@@ -177,6 +177,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         // 只显示常用字候选（默认开）：壳层过滤，含生僻字的候选不显示
         val commonCharsOnly = switch(R.string.common_chars_only, "common_chars_only_enable", true, R.string.common_chars_only_summary)
 
+        // 表情底部页签顺序：recent/hot/smileys/mine 逗号分隔
+        val emojiTabOrder = ManagedPreference.PString(sharedPreferences, "emoji_tab_order", "recent,hot,smileys,mine")
+
         val spaceSwipeMoveCursor = switch(R.string.space_swipe_move_cursor, "space_swipe_move_cursor", true)
 
         val spaceSwipeMoveCursorSpeed = int(

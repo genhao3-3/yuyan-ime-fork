@@ -24,6 +24,21 @@ This fork is not endorsed by the upstream author.
 - Theme fixes: manual light/dark selection persists across IME switches and process
   restarts; light/dark theme choices are written synchronously and materialized in prefs
 - Full-display bar off by default
+- Candidate bar: left inset so the first candidate is easy to tap; a partially
+  visible last candidate is hidden instead of crowding the expand arrow
+- Composing pinyin floats above the candidate bar (zero-placeholder overlay);
+  candidate bar height is unified so the keyboard does not jump while composing
+- Common-character candidate filter (on by default, toggle in keyboard settings):
+  candidates containing rare characters are hidden, with fallback to the full list
+- "My stickers" page: add your own images/GIFs via the system file picker,
+  tap to send, manage mode for batch delete; emoji categories trimmed to
+  recent / hot / smileys plus my stickers. Sticker files stay in app-private
+  storage and are not part of this repository
+- Decorative keyboard overlay (paw reaches the pressed key center, opacity
+  slider, zero-placeholder): the head artwork is NOT distributed in this
+  repository; drop your own `usagi_head.webp` into
+  `imesdk/src/main/res/drawable-nodpi/` to enable the head, otherwise only
+  the arm and paw are drawn
 
 ## Notes
 
@@ -39,6 +54,10 @@ This fork is not endorsed by the upstream author.
 这是上游语燕输入法 Android 版的个人 fork，只做 Android，没有官网、没有应用市场上架、没有其他端。基于 Rime 引擎，完全离线运行；九宫格采用百度九键布局，也支持全键。提供候选联想、常用语、剪贴板历史与三档无痕模式，功能以本文说明为准。
 
 不申请网络、存储、位置、辅助功能等权限（清单里只有震动权限），不发起网络请求，不采集、不上传输入内容；用户词频等数据仅保存在本机，敏感场景可开启无痕模式。上游隐私政策原文见 [privacypolicy.md](./privacypolicy.md)，其中开发者信息为上游作者。
+
+| 百度九键 + 装饰层（实拍） | 我的表情（实拍） |
+|---|---|
+| <img src="images/screenshot-usagi-t9.jpg" width="300" alt="百度九键与装饰层"> | <img src="images/screenshot-stickers.jpg" width="300" alt="我的表情页"> |
 
 | 百度九键（实拍） | 按键效果设置（实拍） |
 |---|---|
@@ -59,7 +78,11 @@ This fork is not endorsed by the upstream author.
 
 全拼（九宫格 / 全键，百度九键布局：左列标点、右列退格/回车/表情/123、底行中英/空格/符号）、智能英文；
 单手键盘、悬浮键盘、键盘尺寸与位置调节、九键列宽调节、空格滑动移动光标、键盘数字行、按键音效与振动、候选字号五档、深色主题自动切换；
-主题与皮肤、剪贴板联想、常用语、符号、用户数据导出 / 导入、全面屏导航栏优化、隐藏输入法图标。
+主题与皮肤、剪贴板联想、常用语、符号、用户数据导出 / 导入、全面屏导航栏优化、隐藏输入法图标；
+候选栏首选左移易点、末候选不完整时隐藏不挤展开箭头、组字拼音悬浮不顶键盘、只显示常用字（默认开，可关）、
+「我的表情」自定义图片/GIF 表情包（系统文件选择添加、点按发送、管理模式批量删除；表情文件只存本机私有目录，不进本仓库）、
+emoji 分类精简为最近/热门/笑脸+我的表情、键盘装饰层（爪子精准落键心、透明度滑杆、零占位悬浮；头部素材不随仓库分发，
+自备 `usagi_head.webp` 放 `imesdk/src/main/res/drawable-nodpi/` 即启用，无素材只画手臂与爪子）。
 
 本 fork 已删除：火星文/花漾字、繁简转换与语言菜单、双拼、手写、五笔画、物理/外接键盘支持、语音设置页。
 

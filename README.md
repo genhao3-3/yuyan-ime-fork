@@ -28,8 +28,9 @@ This fork is not endorsed by the upstream author.
   visible last candidate is hidden instead of crowding the expand arrow
 - Composing pinyin floats above the candidate bar (zero-placeholder overlay);
   candidate bar height is unified so the keyboard does not jump while composing
-- Common-character candidate filter (on by default, toggle in keyboard settings):
-  candidates containing rare characters are hidden, with fallback to the full list
+- Common-characters-first candidate sort (GB2312 level 1+2, 6763 chars; on by
+  default, toggle in keyboard settings): candidates containing rare characters
+  move to the end instead of being hidden
 - "My stickers" page: add your own images/GIFs via the system file picker,
   tap to send, manage mode for batch delete; emoji categories trimmed to
   recent / hot / smileys plus my stickers. Sticker files stay in app-private
@@ -79,7 +80,7 @@ This fork is not endorsed by the upstream author.
 全拼（九宫格 / 全键，百度九键布局：左列标点、右列退格/回车/表情/123、底行中英/空格/符号）、智能英文；
 单手键盘、悬浮键盘、键盘尺寸与位置调节、九键列宽调节、空格滑动移动光标、键盘数字行、按键音效与振动、候选字号五档、深色主题自动切换；
 主题与皮肤、剪贴板联想、常用语、符号、用户数据导出 / 导入、全面屏导航栏优化、隐藏输入法图标；
-候选栏首选左移易点、末候选不完整时隐藏不挤展开箭头、组字拼音悬浮不顶键盘、只显示常用字（默认开，可关）、
+候选栏首选左移易点、末候选不完整时隐藏不挤展开箭头、组字拼音悬浮不顶键盘、常用字优先（GB2312 一级+二级 6763 字，生僻候选后排不删除，默认开，可关）、
 「我的表情」自定义图片/GIF 表情包（系统相册多选批量添加、点按发送、管理模式批量删除、最近页混排已发自定义表情；表情文件只存本机私有目录，不进本仓库）、
 emoji 分类精简为最近/热门/笑脸+我的表情、表情页签顺序可调、键盘装饰层（9 只角色可切换：乌萨奇/黑猫/吉伊/小八/柴犬/仓鼠/企鹅/熊猫/狐狸，爪子精准落键心、透明度滑杆、零占位悬浮；角色素材不随仓库分发，
 自备素材图放 `imesdk/src/main/res/drawable-nodpi/` 即启用，无素材只画手臂与爪子）。

@@ -58,6 +58,7 @@ class SymbolContainer(context: Context) : BaseContainer(context) {
     private var tabLayout: TabLayout
     private val ivDelete: ImageView
     var isLockSymbol = false
+    private var currentPagerAdapter: SymbolPagerAdapter? = null
     private var mHandler: Handler? = null
 
     companion object {
@@ -67,6 +68,7 @@ class SymbolContainer(context: Context) : BaseContainer(context) {
     }
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        currentPagerAdapter?.refreshStickerPage()
         if (mHandler == null) {
             mHandler = object : Handler(Looper.getMainLooper()) {
                 override fun handleMessage(msg: Message) {
@@ -97,11 +99,14 @@ class SymbolContainer(context: Context) : BaseContainer(context) {
             addOnTabSelectedListener(object :TabLayout.OnTabSelectedListener{
                 override fun onTabSelected(tab: TabLayout.Tab?) {
                     tab?.view?.background = pressKeyBackground
+                    currentPagerAdapter?.refreshStickerPage()
                 }
                 override fun onTabUnselected(tab: TabLayout.Tab?) {
                     tab?.view?.background = null
                 }
-                override fun onTabReselected(tab: TabLayout.Tab?) {}
+                override fun onTabReselected(tab: TabLayout.Tab?) {
+                    currentPagerAdapter?.refreshStickerPage()
+                }
             })
         }
         mVPSymbolsView = ViewPager2(context)
@@ -172,24 +177,11 @@ class SymbolContainer(context: Context) : BaseContainer(context) {
             DataBaseKT.instance.usedSymbolDao().deleteOldest("symbol", num)
             if(!isLockSymbol) KeyboardManager.instance.switchKeyboard()
             inputView.responseKeyEvent(softKey)
-        } else {  //表情、颜文字
-            if(!YuyanEmojiCompat.isWeChatInput || mVPSymbolsView.currentItem != 1 ) {
-                DataBaseKT.instance.usedSymbolDao().insert(UsedSymbol(symbol = result, type = "emoji"))
-                val num = max(DataBaseKT.instance.usedSymbolDao().getCount("emoji") - 50, 0)
-                DataBaseKT.instance.usedSymbolDao().deleteOldest("emoji", num)
-                inputView.responseKeyEvent(softKey)
-            } else {
-                val emojions = EmojiconData.wechatEmojiconData[value]
-                if(emojions?.isNotEmpty() == true) {
-                    CoroutineScope(Dispatchers.Main).launch {
-                        emojions[Random.nextInt(emojions.size)].forEach {
-                            inputView.responseKeyEvent(SoftKey(label = it))
-                            inputView.performEditorAction(EditorInfo.IME_ACTION_SEND)
-                            delay(100)
-                        }
-                    }
-                }
-            }
+        } else {  //表情、颜文字（微信特效页已随 emoji 分类一并删除）
+            DataBaseKT.instance.usedSymbolDao().insert(UsedSymbol(symbol = result, type = "emoji"))
+            val num = max(DataBaseKT.instance.usedSymbolDao().getCount("emoji") - 50, 0)
+            DataBaseKT.instance.usedSymbolDao().deleteOldest("emoji", num)
+            inputView.responseKeyEvent(softKey)
         }
     }
 
@@ -202,9 +194,11 @@ class SymbolContainer(context: Context) : BaseContainer(context) {
         ivDelete.setImageResource(R.drawable.icon_symbol_lock)
         ivDelete.drawable.setTint(activeTheme.keyTextColor)
         val mSymbolsEmoji = EmojiconData.symbolData
-        mVPSymbolsView.adapter = SymbolPagerAdapter(context, mSymbolsEmoji, mShowType){ symbol, _ ->
+        val pagerAdapter = SymbolPagerAdapter(context, mSymbolsEmoji, mShowType, { symbol, _ ->
             onItemClickOperate(symbol)
-        }
+        })
+        currentPagerAdapter = pagerAdapter
+        mVPSymbolsView.adapter = pagerAdapter
         val data = mSymbolsEmoji.keys.toList()
         TabLayoutMediator(tabLayout, mVPSymbolsView) { tab, position ->
             tab.view.background = null
@@ -229,25 +223,55 @@ class SymbolContainer(context: Context) : BaseContainer(context) {
         val mSymbolsEmoji = when (mShowType) {
             SymbolMode.Emoticon -> EmojiconData.emoticonData
             else -> {
-                if (!YuyanEmojiCompat.isWeChatInput) {
-                    val data = LinkedHashMap<Int, List<String>>()
-                    data.putAll(EmojiconData.emojiconData)
-                    data.remove(R.drawable.icon_emojibar_wechat)
-                    data
-                } else EmojiconData.emojiconData
+                // emoji 分类全删（人物/动植物/食物/旅行/活动/物体/符号/旗帜/微信等一个不留），
+                // 只保留最近/热门/笑脸，末尾另加「我的表情」页；退格键在底部栏不受影响
+                val keep = setOf(
+                    R.drawable.icon_emojibar_recents,
+                    R.drawable.icon_emojibar_hot,
+                    R.drawable.icon_emojibar_smileys
+                )
+                EmojiconData.emojiconData.filterKeys { it in keep }
             }
         }
-        mVPSymbolsView.adapter = SymbolPagerAdapter(context, mSymbolsEmoji, mShowType){ symbol, _ ->
-            onItemClickOperate(symbol)
-        }
+        val pagerAdapter = SymbolPagerAdapter(
+            context, mSymbolsEmoji, mShowType,
+            { symbol, _ -> onItemClickOperate(symbol) },
+            showStickerPage = true,
+            onStickerClick = { file ->
+                InputFeedbacks.clickFeedback(this)
+                inputView.sendSticker(file)
+            },
+            onAddSticker = {
+                try {
+                    context.startActivity(
+                        android.content.Intent(context, com.yuyan.imemodule.sticker.StickerPickerActivity::class.java)
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                } catch (e: Exception) {
+                    android.widget.Toast.makeText(context, "无法打开文件选择", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        )
+        currentPagerAdapter = pagerAdapter
+        mVPSymbolsView.adapter = pagerAdapter
         val data = mSymbolsEmoji.keys.toList()
         TabLayoutMediator(tabLayout, mVPSymbolsView) { tab, position ->
             tab.view.background = null
-            tab.setCustomView(ImageView(context).apply {
-                setImageDrawable(ContextCompat.getDrawable(context,data[position]).apply {
-                    this?.setTint(activeTheme.keyTextColor)
+            if (position < data.size) {
+                tab.setCustomView(ImageView(context).apply {
+                    setImageDrawable(ContextCompat.getDrawable(context,data[position]).apply {
+                        this?.setTint(activeTheme.keyTextColor)
+                    })
                 })
-            })
+            } else {
+                // 「我的表情」页签
+                tab.setCustomView(android.widget.TextView(context).apply {
+                    text = context.getString(R.string.my_stickers)
+                    textSize = 12f
+                    setTextColor(activeTheme.keyTextColor)
+                    gravity = android.view.Gravity.CENTER
+                })
+            }
             tab.view.setPadding(dp(5))
         }.attach()
     }

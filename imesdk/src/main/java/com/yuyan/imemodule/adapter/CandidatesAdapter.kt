@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.yuyan.imemodule.R
 import com.yuyan.imemodule.callback.OnRecyclerItemClickListener
 import com.yuyan.imemodule.data.theme.ThemeManager.activeTheme
+import com.yuyan.imemodule.service.CommonCharFilter
 import com.yuyan.imemodule.service.DictDecoder
 import com.yuyan.imemodule.singleton.EnvironmentSingleton.Companion.instance
 
@@ -31,14 +32,17 @@ class CandidatesAdapter(context: Context?) :
     }
 
     override fun onBindViewHolder(holder: SymbolHolder, position: Int) {
-        holder.textView.text = DictDecoder.candidates[position].text
+        // 常用字过滤：显示下标映射回引擎原下标再选词
+        val originalIndex = CommonCharFilter.originalIndex(position)
+        if (originalIndex < 0) return
+        holder.textView.text = DictDecoder.candidates[originalIndex].text
         holder.textView.setOnClickListener { view: View? ->
-            mOnItemClickListener?.onItemClick(this@CandidatesAdapter, view, position)
+            mOnItemClickListener?.onItemClick(this@CandidatesAdapter, view, originalIndex)
         }
     }
 
     override fun getItemCount(): Int {
-        return DictDecoder.candidateSize
+        return CommonCharFilter.displayCount()
     }
 
     inner class SymbolHolder(view: View) : RecyclerView.ViewHolder(view) {

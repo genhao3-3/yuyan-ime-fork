@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.yuyan.imemodule.R
 import com.yuyan.imemodule.callback.OnRecyclerItemClickListener
 import com.yuyan.imemodule.data.theme.ThemeManager.activeTheme
+import com.yuyan.imemodule.service.CommonCharFilter
 import com.yuyan.imemodule.service.DictDecoder
 import com.yuyan.imemodule.singleton.EnvironmentSingleton.Companion.instance
 
@@ -42,23 +43,26 @@ class CandidatesBarAdapter(context: Context?) :
 
     override fun onBindViewHolder(holder: SymbolHolder, position: Int) {
         if(DictDecoder.isCandidatesEmpty) return
-        holder.textView.text = DictDecoder.candidates[position].text
+        // 常用字过滤：position 是显示下标，文本/点击都映射回引擎原下标
+        val originalIndex = CommonCharFilter.originalIndex(position)
+        if (originalIndex < 0) return
+        holder.textView.text = DictDecoder.candidates[originalIndex].text
         holder.textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, instance.candidateTextSize)
         holder.textView.setTextColor(if(mActiveCandNo-1 == position) activeTheme.accentKeyBackgroundColor else activeTheme.keyTextColor)
         if (mOnItemClickListener != null) {
             holder.textView.setOnClickListener { view: View? ->
-                mOnItemClickListener!!.onItemClick(this@CandidatesBarAdapter, view, position)
+                mOnItemClickListener!!.onItemClick(this@CandidatesBarAdapter, view, originalIndex)
             }
         }
         holder.textView.setOnLongClickListener { view: View? ->
             val listener = mOnItemLongClickListener ?: return@setOnLongClickListener false
-            listener.onItemClick(this@CandidatesBarAdapter, view, position)
+            listener.onItemClick(this@CandidatesBarAdapter, view, originalIndex)
             true
         }
     }
 
     override fun getItemCount(): Int {
-        return DictDecoder.candidateSize
+        return CommonCharFilter.displayCount()
     }
 
     fun activeCandidates(activeCandNo:Int) {

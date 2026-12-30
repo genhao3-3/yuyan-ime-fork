@@ -13,34 +13,71 @@ import com.yuyan.imemodule.data.emojicon.YuyanEmojiCompat
 import com.yuyan.imemodule.database.DataBaseKT
 import com.yuyan.imemodule.prefs.behavior.SymbolMode
 import com.yuyan.imemodule.manager.layout.CustomFlexboxLayoutManager
+import com.yuyan.imemodule.sticker.StickerPageView
+import java.io.File
 
 /**
- * 表情或符号界面适配器
+ * 表情或符号界面适配器。
+ * 表情面板（showStickerPage=true）末尾多一页「我的表情」（自定义图片/GIF）。
  */
-class SymbolPagerAdapter(context: Context, private val mDatas: Map<Int, List<String>>, val viewType: SymbolMode, private val onClickSymbol: (String, Int) -> Unit) :
-    RecyclerView.Adapter<SymbolPagerAdapter.ViewHolder>() {
-    private val mContext: Context
-
-    init {
-        mContext = context
-    }
+class SymbolPagerAdapter(
+    context: Context,
+    private val mDatas: Map<Int, List<String>>,
+    val viewType: SymbolMode,
+    private val onClickSymbol: (String, Int) -> Unit,
+    private val showStickerPage: Boolean = false,
+    private val onStickerClick: (File) -> Unit = {},
+    private val onAddSticker: () -> Unit = {}
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+    private val mContext: Context = context
+    private var stickerPageView: StickerPageView? = null
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val emojiGroupRv: RecyclerView = view.findViewById(R.id.emojiGroupRv)
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        return ViewHolder(LayoutInflater.from(mContext).inflate(R.layout.sdk_item_pager_symbols_emoji, parent, false))
+    inner class StickerHolder(val page: StickerPageView) : RecyclerView.ViewHolder(page)
+
+    override fun getItemViewType(position: Int): Int =
+        if (showStickerPage && position == mDatas.size) TYPE_STICKER else TYPE_SYMBOL
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return if (viewType == TYPE_STICKER) {
+            val page = StickerPageView(mContext, onStickerClick, onAddSticker).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+            }
+            stickerPageView = page
+            StickerHolder(page)
+        } else {
+            ViewHolder(LayoutInflater.from(mContext).inflate(R.layout.sdk_item_pager_symbols_emoji, parent, false))
+        }
     }
 
     override fun getItemCount(): Int {
-        return mDatas.size
+        return mDatas.size + if (showStickerPage) 1 else 0
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+    /** 添加表情回来后刷新「我的表情」页。
+     * 严禁 notifyItemChanged：TabLayoutMediator 的 AdapterDataObserver 会
+     * populateTabs->selectTab->onTabSelected->refreshStickerPage 死循环爆栈。
+     * 只直接刷新已创建的页面视图；未创建时 onBindViewHolder 会 refresh。 */
+    fun refreshStickerPage() {
+        if (!showStickerPage) return
+        stickerPageView?.refresh()
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        if (holder is StickerHolder) {
+            holder.page.refresh()
+            return
+        }
+        holder as ViewHolder
         val item = when (val key = mDatas.keys.toList()[position]) {
             R.drawable.icon_emojibar_recents -> {
-                if (viewType != SymbolMode.Symbol) DataBaseKT.instance.usedSymbolDao().getAllSymbolEmoji().map { it.symbol }.takeIf { it.isNotEmpty() } ?: mDatas[mDatas.keys.toList()[if(YuyanEmojiCompat.isWeChatInput) 2 else 1]]
+                if (viewType != SymbolMode.Symbol) DataBaseKT.instance.usedSymbolDao().getAllSymbolEmoji().map { it.symbol }.takeIf { it.isNotEmpty() } ?: mDatas[mDatas.keys.toList()[1]]
                 else DataBaseKT.instance.usedSymbolDao().getAllUsedSymbol().map { it.symbol }.takeIf { it.isNotEmpty() } ?: mDatas[mDatas.keys.toList()[1]]
             }
             else -> mDatas[key]
@@ -53,5 +90,10 @@ class SymbolPagerAdapter(context: Context, private val mDatas: Map<Int, List<Str
         val mSymbolAdapter = SymbolAdapter(mContext, viewType, position, onClickSymbol)
         mSymbolAdapter.mDatas = item
         holder.emojiGroupRv.adapter = mSymbolAdapter
+    }
+
+    private companion object {
+        const val TYPE_SYMBOL = 0
+        const val TYPE_STICKER = 1
     }
 }

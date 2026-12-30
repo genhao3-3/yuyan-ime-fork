@@ -36,6 +36,9 @@ class EnvironmentSingleton private constructor() {
     var heightForKeyboardMove = 0 // 悬浮键盘移动条高度
     var toolbarIconSize = 0 // 候选栏工具栏图标尺寸（固定，不随候选词字号缩放）
         private set
+    // 候选栏实际占位高度：菜单态与候选态统一，拼音串悬浮不占位，组字时键盘不跳动
+    val heightForCandidatesBar: Int
+        get() = max(toolbarIconSize + DevicesUtils.dip2px(4), heightForCandidates)
     var keyTextSize = 0 // 正常按键中文本的大小
     var keyTextSmallSize = 0 // 正常按键中文本的大小,小值
     var candidateTextSize = 0f // 候选词字体大小

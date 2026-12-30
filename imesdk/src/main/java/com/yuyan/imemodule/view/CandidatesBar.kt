@@ -112,6 +112,10 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
                 layoutParams = LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)
                 layoutManager =
                     CustomLinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+                // batch6: 第一候选别贴左边缘，左内边距加大右移一点；右端留白与展开箭头分隔
+                setPadding(dp(8), 0, dp(4), 0)
+                clipToPadding = true
+                addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> hidePartialCandidates() }
             }
             mCandidatesAdapter = CandidatesBarAdapter(context)
             mCandidatesAdapter.setOnItemClickLitener { _: RecyclerView.Adapter<*>?, _: View?, position: Int ->
@@ -122,6 +126,10 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
             }
             mRVCandidates.setAdapter(mCandidatesAdapter)
             mRVCandidates.addOnScrollListener(object : OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    hidePartialCandidates()
+                }
+
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                     if (newState == RecyclerView.SCROLL_STATE_IDLE) {
                         val layoutManager = recyclerView.layoutManager as LinearLayoutManager
@@ -134,7 +142,10 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
                     }
                 }
             })
-            mCandidatesDataContainer.addView(mComposingView)
+            // 拼音串零占位悬浮：挂候选栏 ViewOverlay，布局在栏上方，不参与 measure/layout，
+            // 组字时键盘高度不变（上方透明区由 InputView 预留，insets 仍以键盘顶为准）
+            clipChildren = false
+            overlay.add(mComposingView)
             mCandidatesDataContainer.addView(candidatesData)
             this.addView(mCandidatesDataContainer, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         } else {
@@ -143,12 +154,13 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
         }
         var candidatesHeight = instance.heightForCandidates
         mComposingView.maxWidth = instance.skbWidth
-        mComposingView.layoutParams = LinearLayout.LayoutParams(
-            LayoutParams.WRAP_CONTENT, instance.heightForcomposing).apply {
-            gravity = Gravity.START
+        // batch6: 展开箭头固定宽度预留（candidatesHeight 方块），与候选区留间隔不粘连
+        mRightArrowBtn.layoutParams = LinearLayout.LayoutParams(candidatesHeight, candidatesHeight, 0f).apply {
+            marginStart = dp(4)
+            marginEnd = dp(10)
         }
-        mRightArrowBtn.layoutParams = LinearLayout.LayoutParams(candidatesHeight, candidatesHeight, 0f).apply { marginEnd = dp(10) }
-        candidatesData.layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, candidatesHeight)
+        // 候选行填满统一栏高，候选字号/行高与原来一致
+        candidatesData.layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, instance.heightForCandidatesBar)
         mRightArrowBtn.setOnClickListener { view: View ->
             when (val level = (view as ImageView).drawable.level) {
                 2 -> mCvListener.onClickClearCandidate()
@@ -166,6 +178,7 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
             candidatesData.addView(mRightArrowBtn)
         }
         mComposingView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, instance.composingTextSize)
+        layoutComposingOverlay()
         mCandidatesAdapter.notifyChanged()
     }
 
@@ -450,6 +463,7 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
         mCandidatesAdapter.activeCandidates(activeCandNo)
         mCandidatesAdapter.notifyChanged()
         mCandidatesMenuAdapter.notifyChanged()
+        if (::mRVCandidates.isInitialized) mRVCandidates.post { hidePartialCandidates() }
     }
 
     /**
@@ -469,7 +483,8 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
      * 获取激活的候选词
      */
     fun getActiveCandNo():Int {
-        return if(activeCandNo > 0) activeCandNo -1 else 0
+        // 常用字过滤开启时，空格/回车默认选第一个显示候选（映射回原下标）
+        return if(activeCandNo > 0) activeCandNo -1 else com.yuyan.imemodule.service.CommonCharFilter.firstOriginalIndex()
     }
 
     /**
@@ -479,13 +494,46 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
         return activeCandNo > 0
     }
 
+    /**
+     * batch6: 右端只排能完整显示的候选。被列表右边缘截半的末候选直接隐藏且不可点，
+     * 不与展开箭头粘连/显示不全；横向滑动后完整进入视野即恢复显示。
+     */
+    private fun hidePartialCandidates() {
+        if (!::mRVCandidates.isInitialized) return
+        val limit = mRVCandidates.width - mRVCandidates.paddingEnd
+        if (limit <= 0) return
+        for (i in 0 until mRVCandidates.childCount) {
+            val child = mRVCandidates.getChildAt(i)
+            val partial = child.right > limit && child.left < limit
+            child.alpha = if (partial) 0f else 1f
+            child.isEnabled = !partial
+        }
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        // 菜单态只占工具栏高度（图标+4dp），候选态保持拼音+候选原高，候选字号不受影响
-        val barHeight = if (isMenuState) instance.toolbarIconSize + dp(4)
-            else instance.heightForCandidatesArea
+        // 菜单态/候选态同高（拼音悬浮不占位），组字与否键盘高度一致不跳动
+        val barHeight = instance.heightForCandidatesBar
         val heightMeasure = MeasureSpec.makeMeasureSpec(barHeight, MeasureSpec.EXACTLY)
         val widthMeasure = MeasureSpec.makeMeasureSpec(instance.skbWidth, MeasureSpec.EXACTLY)
         super.onMeasure(widthMeasure, heightMeasure)
+    }
+
+    // 拼音悬浮层手动 measure/layout：宽随拼音长度（上限键盘宽），底边贴候选栏顶边；
+    // 无拼音（联想候选）或菜单态不显示，不留空药丸
+    private fun layoutComposingOverlay() {
+        if (!::mComposingView.isInitialized) return
+        val h = instance.heightForcomposing
+        val show = !isMenuState && mComposingView.text.isNotEmpty()
+        mComposingView.visibility = if (show) VISIBLE else GONE
+        if (show) {
+            mComposingView.measure(
+                MeasureSpec.makeMeasureSpec(instance.skbWidth, MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY)
+            )
+            mComposingView.layout(0, -h, mComposingView.measuredWidth, 0)
+        }
+        // 脏区扩到栏上方悬浮区，否则旧拼音像素清不掉/新拼音画不出
+        invalidate(0, -h, instance.skbWidth, height)
     }
 
     private fun showViewVisibility(candidatesContainer: View) {
@@ -501,6 +549,7 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
             mCandidatesMenuContainer.visibility = GONE
             mCandidatesDataContainer.visibility = VISIBLE
         }
+        layoutComposingOverlay()
     }
 
     // 刷新主题
@@ -511,6 +560,11 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
         mHeaderTitle.setTextColor(textColor)
         mHeaderBackBtn.drawable?.setTint(textColor)
         mComposingView.setTextColor(textColor)
+        mComposingView.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = dp(8).toFloat()
+            setColor(ThemeManager.activeTheme.functionKeyBackgroundColor)
+        }
         mRightArrowBtn.drawable.setTint(textColor)
         mMenuRightArrowBtn.drawable.setTint(textColor)
         mCandidatesAdapter.notifyChanged()

@@ -107,6 +107,13 @@ class KeyboardSettingFragment : SettingsPageFragment() {
                 switchRow(R.string.keyboard_menu_lock_english, prefs.keyboardLockEnglish)
             )
         }
+        page.sectionTitle(R.string.section_decoration_candidates)
+        page.card(
+            page.switchRow(R.string.usagi_overlay, prefs.usagiOverlay, summary = R.string.usagi_overlay_summary),
+            page.sliderRow(R.string.usagi_opacity, prefs.usagiOpacity, 10, 100, step = 5, unit = "%"),
+            page.switchRow(R.string.common_chars_only, prefs.commonCharsOnly, summary = R.string.common_chars_only_summary)
+        )
+
         page.addBinding {
             assistPreview.spaceSwipeEnabled = prefs.spaceSwipeMoveCursor.getValue()
             assistPreview.swipeSpeed = prefs.spaceSwipeMoveCursorSpeed.getValue()

@@ -458,6 +458,45 @@ class ImeService : InputMethodService() {
     fun moveCursor(keyCode: Int) = cursorMover.move(keyCode)
 
     /**
+     * 发送自定义表情（图片/GIF）：经 InputConnection.commitContent。
+     * 目标 app 未声明支持图片内容（EditorInfo.contentMimeTypes）或 commitContent 返回 false 时
+     * 给 Toast 提示，不崩、不假装成功。
+     */
+    fun commitSticker(file: java.io.File) {
+        try {
+            val ic = currentInputConnection
+            if (ic == null) {
+                android.widget.Toast.makeText(this, "当前没有可输入的位置", android.widget.Toast.LENGTH_SHORT).show()
+                return
+            }
+            val mime = com.yuyan.imemodule.sticker.StickerStore.mimeType(file)
+            val supported = currentInputEditorInfo?.contentMimeTypes?.any { type ->
+                type == mime || type == "image/*" || type == "*/*"
+            } == true
+            if (!supported) {
+                android.widget.Toast.makeText(this, "当前应用不支持发送图片/表情", android.widget.Toast.LENGTH_SHORT).show()
+                return
+            }
+            val uri = com.yuyan.imemodule.sticker.StickerStore.uriFor(this, file)
+            val info = android.view.inputmethod.InputContentInfo(
+                uri,
+                android.content.ClipDescription("sticker", arrayOf(mime)),
+                null
+            )
+            val ok = ic.commitContent(
+                info,
+                android.view.inputmethod.InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
+                null
+            )
+            if (!ok) {
+                android.widget.Toast.makeText(this, "当前应用不支持发送图片/表情", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        } catch (e: Exception) {
+            android.widget.Toast.makeText(this, "表情发送失败", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /**
      * 输入框连接可能已失效，调用前做空安全与异常保护
      */
     private fun withInputConnection(block: (InputConnection) -> Unit) {

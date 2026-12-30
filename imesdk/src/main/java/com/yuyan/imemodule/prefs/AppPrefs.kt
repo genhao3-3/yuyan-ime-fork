@@ -160,6 +160,23 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         val keyboardMnemonic = switch(R.string.keyboard_mnemonic_show, "keyboard_mnemonic_show_enable", false)
 
+        // 乌萨奇扒键盘装饰层（默认开）
+        val usagiOverlay = switch(R.string.usagi_overlay, "usagi_overlay_enable", true, R.string.usagi_overlay_summary)
+
+        // 乌萨奇不透明度百分比（默认 100 不透明，越小越透明）
+        val usagiOpacity = int(
+            R.string.usagi_opacity,
+            "usagi_opacity_percent",
+            100,
+            10,
+            100,
+            "%",
+            5
+        )
+
+        // 只显示常用字候选（默认开）：壳层过滤，含生僻字的候选不显示
+        val commonCharsOnly = switch(R.string.common_chars_only, "common_chars_only_enable", true, R.string.common_chars_only_summary)
+
         val spaceSwipeMoveCursor = switch(R.string.space_swipe_move_cursor, "space_swipe_move_cursor", true)
 
         val spaceSwipeMoveCursorSpeed = int(

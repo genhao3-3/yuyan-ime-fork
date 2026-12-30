@@ -97,7 +97,7 @@ class OneHandedController(root: View, private val onGeometryRefresh: () -> Unit)
         switchBtn.visibility = if (expanded) View.VISIBLE else View.GONE
         adjustBtn.visibility = if (expanded) View.VISIBLE else View.GONE
         fullBtn.visibility = if (expanded) View.VISIBLE else View.GONE
-        val controlsTop = env.heightForCandidatesArea
+        val controlsTop = env.heightForCandidatesBar
         val controlsHeight = if (expanded) env.skbHeight else buttonSize
         container.updateLayoutParams<RelativeLayout.LayoutParams> {
             width = buttonSize

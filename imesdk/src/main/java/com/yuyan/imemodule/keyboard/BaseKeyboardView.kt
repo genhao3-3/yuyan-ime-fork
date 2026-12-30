@@ -118,6 +118,7 @@ open class BaseKeyboardView(mContext: Context?) : View(mContext) {
                     mService?.collapseOneHandedControls()
                     InputFeedbacks.clickFeedback(this, keyIndex.code)
                 }
+                notifyUsagiPaw(keyIndex, x, y)
                 showPreview(keyIndex)
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
@@ -132,10 +133,14 @@ open class BaseKeyboardView(mContext: Context?) : View(mContext) {
                     mService?.collapseOneHandedControls()
                     InputFeedbacks.clickFeedback(this, keyIndex.code)
                 }
+                notifyUsagiPaw(keyIndex, x, y)
                 result = true
             }
             MotionEvent.ACTION_MOVE -> {
                 handleMove(me)
+                if (me.pointerCount == 1) {
+                    notifyUsagiPaw(getTouchKeyIndices(me.x.toInt(), me.y.toInt()), me.x, me.y)
+                }
                 result = true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
@@ -152,6 +157,7 @@ open class BaseKeyboardView(mContext: Context?) : View(mContext) {
                     }
                     result = true
                 }
+                if (motionEventQueue.isEmpty()) mService?.onUsagiKeyTouch(this, 0f, 0f, false)
             }
             MotionEvent.ACTION_CANCEL -> {
                 while (!motionEventQueue.isEmpty()) {
@@ -161,12 +167,22 @@ open class BaseKeyboardView(mContext: Context?) : View(mContext) {
                     }
                 }
                 dismissPreview(commit = false)
+                mService?.onUsagiKeyTouch(this, 0f, 0f, false)
             }
             else -> {
                 result = onModifiedTouchEvent(me)
             }
         }
         return result
+    }
+
+    /** 乌萨奇爪子指向按下按键中心（无按键时指向触摸点）；纯装饰通知，不影响按键/振动逻辑 */
+    private fun notifyUsagiPaw(key: SoftKey?, x: Float, y: Float) {
+        if (key != null && key.mRight > key.mLeft && key.mBottom > key.mTop) {
+            mService?.onUsagiKeyTouch(this, (key.mLeft + key.mRight) / 2f, (key.mTop + key.mBottom) / 2f, true)
+        } else {
+            mService?.onUsagiKeyTouch(this, x, y, true)
+        }
     }
 
     private fun pollPendingDown(pointerId: Int): PendingDown? {

@@ -81,6 +81,8 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
     private lateinit var mRightPaddingKey: ManagedPreference.PInt
     private lateinit var mBottomPaddingKey: ManagedPreference.PInt
     private var mFullDisplayKeyboardBar: FullDisplayKeyboardBar? = null
+    // 乌萨奇扒键盘装饰层（触摸透传，挂在键盘根布局之上、弹窗之下）
+    private val usagiOverlay = UsagiOverlayView(context)
     var hasSelection = false
     var hasSelectionAll = false
     // 记录删除内容
@@ -90,8 +92,24 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
     init {
         phraseEditor = PhraseEditorPanel(this, mSkbRoot, this)
         addView(mSkbRoot)
+        // 拼音悬浮层画在键盘上方透明区：整条父链不裁剪子 View
+        clipChildren = false
+        mSkbRoot.clipChildren = false
+        // 乌萨奇 overlay 零占位悬浮：挂根布局的 ViewOverlay，不参与 measure/layout，
+        // 键盘高度与加乌萨奇前完全一致（之前作为子 View 精确尺寸跟随会把根布局高度
+        // 棘轮撑住，组字时整键盘下移）。bounds 手动跟随根布局尺寸。
+        mSkbRoot.overlay.add(usagiOverlay)
+        mSkbRoot.addOnLayoutChangeListener { _, left, top, right, bottom, _, _, _, _ ->
+            val w = right - left
+            val h = bottom - top
+            if (w > 0 && h > 0 && (usagiOverlay.width != w || usagiOverlay.height != h)) {
+                usagiOverlay.layout(0, 0, w, h)
+            }
+        }
+        syncUsagiOverlayVisibility()
         mSkbCandidatesBarView = mSkbRoot.findViewById(R.id.candidates_bar)
         mInputKeyboardContainer = mSkbRoot.findViewById(R.id.ll_input_keyboard_container)
+        mInputKeyboardContainer.clipChildren = false
         mLlKeyboardBottomHolder = mSkbRoot.findViewById(R.id.iv_keyboard_holder)
         navbarController.bindBottomHolder(mLlKeyboardBottomHolder)
         oneHandedController = OneHandedController(mSkbRoot) {
@@ -146,6 +164,7 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
             mSkbRoot.bottomPadding = mBottomPaddingKey.getValue()
             mSkbRoot.rightPadding = 0
         }
+        syncComposingHeadroom()
         applyKeyboardFrameGeometry()
         navbarController.refresh()
         KeyboardManager.instance.switchKeyboard()
@@ -170,7 +189,14 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
         updateOneHandedControls()
     }
 
+    // 键盘上方预留拼音悬浮高度的透明区（不计入 insets，应用内容不被顶起，键盘位置不动）
+    private fun syncComposingHeadroom() {
+        val headroom = EnvironmentSingleton.instance.heightForcomposing
+        if (paddingTop != headroom) setPadding(paddingLeft, headroom, paddingRight, paddingBottom)
+    }
+
     fun refreshKeyboardGeometry() {
+        syncComposingHeadroom()
         KeyboardLoaderUtil.instance.resizeCachedKeyboards()
         applyKeyboardFrameGeometry()
         KeyboardManager.instance.currentContainer?.apply {
@@ -477,6 +503,43 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
         if (hasSelectionAll) hasSelectionAll = false
     }
 
+    fun syncUsagiOverlayVisibility() {
+        // ViewOverlay 里的 View 可见性/alpha 不保证被宿主绘制管线尊重，
+        // 开关靠增删 overlay、透明度靠 overlay 自绘时 saveLayerAlpha，稳妥
+        if (appPrefs.keyboardSetting.usagiOverlay.getValue()) {
+            if (usagiOverlay.parent == null) mSkbRoot.overlay.add(usagiOverlay)
+            usagiOverlay.visibility = View.VISIBLE
+            if (mSkbRoot.width > 0 && mSkbRoot.height > 0) {
+                usagiOverlay.layout(0, 0, mSkbRoot.width, mSkbRoot.height)
+            }
+        } else {
+            mSkbRoot.overlay.remove(usagiOverlay)
+            usagiOverlay.visibility = View.GONE
+        }
+        usagiOverlay.opacityPercent = appPrefs.keyboardSetting.usagiOpacity.getValue().coerceIn(0, 100)
+        mSkbRoot.invalidate()
+    }
+
+    /** BaseKeyboardView 按键触摸回调：把按键中心坐标换算到 overlay 坐标，爪子伸过去/回位 */
+    fun onUsagiKeyTouch(source: View, x: Float, y: Float, pressed: Boolean) {
+        if (usagiOverlay.visibility != View.VISIBLE) return
+        if (!pressed) {
+            usagiOverlay.pawRelease()
+            return
+        }
+        val srcLoc = IntArray(2)
+        val rootLoc = IntArray(2)
+        source.getLocationInWindow(srcLoc)
+        mSkbRoot.getLocationInWindow(rootLoc)
+        // overlay bounds 与根布局重合，键心坐标精确换算到 overlay 坐标系
+        usagiOverlay.pawTo(srcLoc[0] - rootLoc[0] + x, srcLoc[1] - rootLoc[1] + y)
+    }
+
+    /** 发送自定义表情（图片/GIF），经 InputConnection.commitContent */
+    fun sendSticker(file: java.io.File) {
+        service.commitSticker(file)
+    }
+
     fun chooseAndUpdate(candId: Int = mSkbCandidatesBarView.getActiveCandNo()) {
         val candidate = DictDecoder.getCandidate(candId)
         if (candidate?.comment == SYMBOL_CANDIDATE_MARK) {
@@ -676,6 +739,7 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
     }
 
     override fun onWindowShown() {
+        syncUsagiOverlayVisibility()
         chinesePrediction = appPrefs.input.chinesePrediction.getValue()
         navbarController.onWindowShown()
     }
@@ -706,7 +770,7 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
         val height = if (mSkbRoot.height > 0 && rootBottom > location[1]) {
             rootBottom - location[1]
         } else {
-            env.skbHeight + env.heightForCandidatesArea
+            env.skbHeight + env.heightForCandidatesBar
         }
         return intArrayOf(location[0], location[1], env.inputAreaWidth, height)
     }

@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.flexbox.FlexboxLayoutManager
 import com.yuyan.imemodule.data.theme.ThemeManager
 import java.io.File
 
@@ -29,7 +30,7 @@ class RecentMixedAdapter(
         return if (viewType == 0) {
             val image = ImageView(context).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP
-                layoutParams = RecyclerView.LayoutParams(px(56), px(56))
+                layoutParams = FlexboxLayoutManager.LayoutParams(px(56), px(56))
                 setPadding(px(4), px(4), px(4), px(4))
             }
             object : RecyclerView.ViewHolder(image) {}
@@ -38,7 +39,7 @@ class RecentMixedAdapter(
                 textSize = 24f
                 gravity = Gravity.CENTER
                 setTextColor(ThemeManager.activeTheme.keyTextColor)
-                layoutParams = RecyclerView.LayoutParams(px(56), px(56))
+                layoutParams = FlexboxLayoutManager.LayoutParams(px(56), px(56))
             }
             object : RecyclerView.ViewHolder(text) {}
         }

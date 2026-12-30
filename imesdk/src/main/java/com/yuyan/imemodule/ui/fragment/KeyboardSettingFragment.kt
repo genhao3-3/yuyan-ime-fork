@@ -110,6 +110,11 @@ class KeyboardSettingFragment : SettingsPageFragment() {
         page.sectionTitle(R.string.section_decoration_candidates)
         page.card(
             page.switchRow(R.string.usagi_overlay, prefs.usagiOverlay, summary = R.string.usagi_overlay_summary),
+            page.stringChoiceRow(R.string.decor_character,
+                { prefs.decorCharacter.getValue() },
+                { prefs.decorCharacter.setValue(it) },
+                listOf("usagi", "blackcat", "chiikawa", "hachiware", "shiba", "hamster", "penguin", "panda", "fox"),
+                listOf("乌萨奇", "黑猫", "吉伊", "小八", "柴犬", "仓鼠", "企鹅", "熊猫", "狐狸")),
             page.sliderRow(R.string.usagi_opacity, prefs.usagiOpacity, 10, 100, step = 5, unit = "%"),
             page.switchRow(R.string.common_chars_only, prefs.commonCharsOnly, summary = R.string.common_chars_only_summary),
             page.stringChoiceRow(R.string.emoji_tab_order_1,

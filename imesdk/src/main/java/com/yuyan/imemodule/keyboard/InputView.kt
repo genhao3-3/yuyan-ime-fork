@@ -517,6 +517,7 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
             usagiOverlay.visibility = View.GONE
         }
         usagiOverlay.opacityPercent = appPrefs.keyboardSetting.usagiOpacity.getValue().coerceIn(0, 100)
+        usagiOverlay.character = appPrefs.keyboardSetting.decorCharacter.getValue()
         mSkbRoot.invalidate()
     }
 

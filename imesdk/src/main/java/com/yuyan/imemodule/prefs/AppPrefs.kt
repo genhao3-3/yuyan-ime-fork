@@ -174,6 +174,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             5
         )
 
+        // 装饰层角色：usagi/blackcat/chiikawa/hachiware/shiba/hamster/penguin/panda/fox
+        val decorCharacter = ManagedPreference.PString(sharedPreferences, "decor_character", "usagi")
+
         // 只显示常用字候选（默认开）：壳层过滤，含生僻字的候选不显示
         val commonCharsOnly = switch(R.string.common_chars_only, "common_chars_only_enable", true, R.string.common_chars_only_summary)
 

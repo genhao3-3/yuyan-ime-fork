@@ -26,14 +26,48 @@ class UsagiOverlayView(context: Context) : View(context) {
     private val density = resources.displayMetrics.density
     private fun dp(v: Float) = v * density
 
-    // 头部素材不随仓库分发：本地放入 res/drawable-nodpi/usagi_head.webp 后自动启用，
-    // 无素材时只画手臂与爪子，不崩溃。
-    private val headBitmap: Bitmap? = try {
-        val id = resources.getIdentifier("usagi_head", "drawable", context.packageName)
-        if (id != 0) BitmapFactory.decodeResource(resources, id) else null
-    } catch (e: Exception) {
-        null
+    // 装饰角色：key -> (素材 drawable 名, 臂爪填充色)。素材不随仓库分发，
+    // 缺失时只画臂爪不崩（公开线可选加载，同乌萨奇原逻辑）。
+    private data class DecorChar(val drawableName: String, val armColor: Int)
+    private val characters = mapOf(
+        "usagi" to DecorChar("usagi_head", Color.rgb(255, 246, 220)),
+        "blackcat" to DecorChar("decor_blackcat", Color.rgb(45, 45, 52)),
+        "chiikawa" to DecorChar("decor_chiikawa", Color.rgb(255, 255, 255)),
+        "hachiware" to DecorChar("decor_hachiware", Color.rgb(255, 255, 255)),
+        "shiba" to DecorChar("decor_shiba", Color.rgb(250, 195, 130)),
+        "hamster" to DecorChar("decor_hamster", Color.rgb(250, 205, 140)),
+        "penguin" to DecorChar("decor_penguin", Color.rgb(72, 84, 100)),
+        "panda" to DecorChar("decor_panda", Color.rgb(255, 255, 255)),
+        "fox" to DecorChar("decor_fox", Color.rgb(245, 145, 65))
+    )
+    private val bitmapCache = mutableMapOf<String, Bitmap?>()
+    private var headBitmap: Bitmap? = loadBitmap("usagi")
+
+    private fun loadBitmap(key: String): Bitmap? {
+        if (bitmapCache.containsKey(key)) return bitmapCache[key]
+        val bmp = try {
+            val name = characters[key]?.drawableName
+            val id = if (name == null) 0 else resources.getIdentifier(name, "drawable", context.packageName)
+            if (id == 0) null else BitmapFactory.decodeResource(resources, id)
+        } catch (e: Exception) {
+            null
+        }
+        bitmapCache[key] = bmp
+        return bmp
     }
+
+    /** 当前装饰角色 key，切换时换头图与臂爪颜色 */
+    var character: String = "usagi"
+        set(value) {
+            val key = if (characters.containsKey(value)) value else "usagi"
+            if (field == key && headBitmap != null) return
+            field = key
+            headBitmap = loadBitmap(key)
+            val arm = characters[key]?.armColor ?: Color.rgb(255, 246, 220)
+            armFillPaint.color = arm
+            pawFillPaint.color = arm
+            invalidate()
+        }
 
     private val armOutlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE

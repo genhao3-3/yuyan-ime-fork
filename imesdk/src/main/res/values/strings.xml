@@ -188,7 +188,7 @@
     <string name="usagi_opacity">装饰层透明度</string>
     <string name="decor_character">装饰角色</string>
     <string name="common_chars_only">常用字优先</string>
-    <string name="common_chars_only_summary">常用字候选排前面，含生僻字的候选后排不隐藏</string>
+    <string name="common_chars_only_summary">档位越高生僻字排得越后，只排序不隐藏，点开选档位看说明</string>
     <string name="my_stickers">我的表情</string>
     <string name="emoji_tab_order_1">表情页签第1位</string>
     <string name="emoji_tab_order_2">表情页签第2位</string>

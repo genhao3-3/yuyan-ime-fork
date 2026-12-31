@@ -7,6 +7,7 @@ import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import java.io.File
 import java.io.FileOutputStream
+import java.security.MessageDigest
 import android.util.Log
 
 /**
@@ -62,14 +63,31 @@ object StickerStore {
         false
     }
 
+    private fun sha256(file: File): String? = try {
+        val md = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { ins ->
+            val buf = ByteArray(64 * 1024)
+            while (true) {
+                val n = ins.read(buf)
+                if (n <= 0) break
+                md.update(buf, 0, n)
+            }
+        }
+        md.digest().joinToString("") { "%02x".format(it) }
+    } catch (e: Exception) { null }
+
     /**
-     * 把文件选择器选中的图片复制进私有目录。返回 (成功, 失败) 数量。
+     * 把文件选择器选中的图片复制进私有目录。返回 (成功, 失败, 重复跳过) 数量。
+     * 去重按文件内容 SHA-256：与已有表情相同、或本次多选里互相重复的，直接跳过不落盘。
      * 扩展名优先取原文件名，其次按 MIME 推断；不支持的类型跳过。
      */
-    fun importUris(context: Context, uris: List<Uri>): Pair<Int, Int> {
+    fun importUris(context: Context, uris: List<Uri>): Triple<Int, Int, Int> {
         var count = 0
         var failed = 0
+        var duplicates = 0
         val targetDir = dir(context)
+        val knownHashes = HashSet<String>()
+        list(context).forEach { f -> sha256(f)?.let { knownHashes.add(it) } }
         for (uri in uris) {
             try {
                 val mime = context.contentResolver.getType(uri)
@@ -96,6 +114,13 @@ object StickerStore {
                     FileOutputStream(dest).use { out -> ins.copyTo(out) }
                 }
                 if (dest.length() > 0) {
+                    val hash = sha256(dest)
+                    if (hash != null && !knownHashes.add(hash)) {
+                        dest.delete()
+                        duplicates++
+                        Log.i("StickerStore", "duplicate skipped " + dest.name)
+                        continue
+                    }
                     if (ext == "img") {
                         val real = sniffExtension(dest)
                         if (real != null) {
@@ -115,8 +140,8 @@ object StickerStore {
                 Log.e("StickerStore", "import failed uri=" + uri, e)
             }
         }
-        Log.i("StickerStore", "import done ok=" + count + " failed=" + failed + " total=" + uris.size)
-        return count to failed
+        Log.i("StickerStore", "import done ok=" + count + " failed=" + failed + " dup=" + duplicates + " total=" + uris.size)
+        return Triple(count, failed, duplicates)
     }
 
     private fun sniffExtension(file: File): String? = try {

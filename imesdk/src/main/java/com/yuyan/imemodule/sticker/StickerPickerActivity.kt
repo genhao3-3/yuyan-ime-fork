@@ -18,11 +18,16 @@ class StickerPickerActivity : ComponentActivity() {
         if (!uris.isNullOrEmpty()) {
             // 复制可能稍慢，放后台线程，完成后提示
             Thread {
-                val (count, failed) = StickerStore.importUris(applicationContext, uris)
+                val (count, failed, duplicates) = StickerStore.importUris(applicationContext, uris)
                 runOnUiThread {
                     Toast.makeText(
                         this,
-                        when { count > 0 && failed > 0 -> "已添加 $count 个，失败 $failed 个"; count > 0 -> "已添加 $count 个表情"; else -> "没有可添加的图片" },
+                        buildString {
+                            if (count > 0) append("已添加 $count 个表情")
+                            if (duplicates > 0) { if (isNotEmpty()) append("，"); append("重复跳过 $duplicates 个") }
+                            if (failed > 0) { if (isNotEmpty()) append("，"); append("失败 $failed 个") }
+                            if (isEmpty()) append("没有可添加的图片")
+                        },
                         Toast.LENGTH_SHORT
                     ).show()
                     finish()

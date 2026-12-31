@@ -332,8 +332,8 @@ class SettingsPage(val context: Context, val root: LinearLayout) {
     ): View = choiceRowInternal(title = title, getValue = { pref.getValue() }, setValue = { pref.setValue(it) }, options = options,
         labelTexts = labels.map { context.getString(it) }, summaryTexts = optionSummaries?.map { context.getString(it) }, subtitle = subtitle, enableWhen = enableWhen)
 
-    fun stringChoiceRow(@StringRes title: Int, getValue: () -> String, setValue: (String) -> Unit, optionValues: List<String>, labelTexts: List<String>, @StringRes subtitle: Int? = null, enableWhen: (() -> Boolean)? = null
-    ): View = choiceRowInternal(title = title, getValue = getValue, setValue = setValue, options = optionValues, labelTexts = labelTexts, summaryTexts = null, subtitle = subtitle, enableWhen = enableWhen)
+    fun stringChoiceRow(@StringRes title: Int, getValue: () -> String, setValue: (String) -> Unit, optionValues: List<String>, labelTexts: List<String>, @StringRes subtitle: Int? = null, enableWhen: (() -> Boolean)? = null, summaryTexts: List<String>? = null
+    ): View = choiceRowInternal(title = title, getValue = getValue, setValue = setValue, options = optionValues, labelTexts = labelTexts, summaryTexts = summaryTexts, subtitle = subtitle, enableWhen = enableWhen)
 
     private fun <T : Any> choiceRowInternal(@StringRes title: Int, getValue: () -> T, setValue: (T) -> Unit, options: List<T>, labelTexts: List<String>, summaryTexts: List<String>?, @StringRes subtitle: Int?, enableWhen: (() -> Boolean)?): View {
         val preview = currentPreview

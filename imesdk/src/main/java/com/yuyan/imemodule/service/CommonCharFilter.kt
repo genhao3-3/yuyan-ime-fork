@@ -3,49 +3,77 @@ package com.yuyan.imemodule.service
 import com.yuyan.imemodule.prefs.AppPrefs
 
 /**
- * 常用字优先（壳层排序，引擎不动）。
- * 开启后不再删除含生僻字的候选，只做稳定分区排序：
- * 全部汉字都在常用字表内的候选在前，含生僻字的候选后排，组内保持引擎原序；
+ * 常用字优先（壳层排序，引擎不动）。只做稳定排序，不删除任何候选，
  * 候选栏与展开页都全显，生僻候选照样能点选上屏。
  * 显示下标与引擎原下标的映射在这里统一做，选词仍按原下标交给引擎；
  * 空格/回车选排序后的第一个候选（firstOriginalIndex）。
  *
- * 字表：GB2312 一级 3755 字 + 二级 3008 字（共 6763 字，区位 16-55 / 56-87 区生成校验）
- * + 原 42 个现代口语常用字（嗯哒啵喵尬囧等）并集去重，共 6765 字。
+ * 档位（设置→键盘设置→常用字优先）：
+ * 0 关闭：引擎原序。
+ * 1 一档：仅一级字（3755）候选在前，其余后排，效果最明显。
+ * 2 二档：一级+二级（6765）候选在前，表外生僻字后排。
+ * 3 三档：一级最前、二级中间、表外最后（默认，旧开关开着的用户自动迁到这档）。
+ *
+ * 字表：GB2312 一级 3755 字（表头）+ 二级 3008 字 + 口语字囧/欸，
+ * 共 6765 字。一级/二级以表内位置 3755 为界。
  */
 object CommonCharFilter {
 
-    private val commonChars: Set<Char> by lazy { COMMON_CHARS.toHashSet() }
+    private val level1Chars: Set<Char> by lazy { (COMMON_CHARS.take(3755) + "囧欸").toHashSet() }
+    private val level12Chars: Set<Char> by lazy { COMMON_CHARS.toHashSet() }
 
-    fun enabled(): Boolean = try {
-        AppPrefs.getInstance().keyboardSetting.commonCharsOnly.getValue()
+    /** 当前档位 0-3；未迁移时按旧开关推导（开->3，关->0） */
+    fun tier(): Int = try {
+        val ks = AppPrefs.getInstance().keyboardSetting
+        val v = ks.commonCharTier.getValue()
+        if (v.isNotBlank()) v.toIntOrNull()?.coerceIn(0, 3) ?: 3
+        else if (ks.commonCharsOnly.getValue()) 3 else 0
     } catch (e: Exception) {
-        true
+        3
     }
 
-    /** 候选文本是否全常用：非汉字（字母/数字/标点/emoji）不参与判定；含任一生僻汉字则归后排组 */
-    fun isCommonText(text: String): Boolean {
+    fun enabled(): Boolean = tier() != 0
+
+    /** 文本等级：0=全一级/非汉字，1=含二级字，2=含表外生僻字。取最差的一个字。 */
+    fun textLevel(text: String): Int {
+        var level = 0
         var i = 0
         while (i < text.length) {
             val cp = Character.codePointAt(text, i)
             val isCjk = cp in 0x3400..0x4DBF || cp in 0x4E00..0x9FFF ||
                 cp in 0xF900..0xFAFF || cp in 0x20000..0x2FA1F
-            if (isCjk && (cp > 0xFFFF || cp.toChar() !in commonChars)) return false
+            if (isCjk) {
+                val l = when {
+                    cp > 0xFFFF -> 2
+                    cp.toChar() in level1Chars -> 0
+                    cp.toChar() in level12Chars -> 1
+                    else -> 2
+                }
+                if (l > level) level = l
+                if (level == 2) return 2
+            }
             i += Character.charCount(cp)
         }
-        return true
+        return level
     }
 
+    /** 兼容旧判定：一级+二级内算常用 */
+    fun isCommonText(text: String): Boolean = textLevel(text) <= 1
+
     /**
-     * 当前候选的显示下标列表（元素为引擎原下标）。
-     * 关闭开关时原序全显；开启时常用在前、生僻后排（稳定分区，不删除任何候选）。
+     * 当前候选的显示下标列表（元素为引擎原下标），按档位稳定排序，不删除。
      */
     fun displayIndices(): List<Int> {
         val candidates = DictDecoder.candidates
         if (candidates.isEmpty()) return emptyList()
-        if (!enabled()) return candidates.indices.toList()
-        val (common, rare) = candidates.indices.partition { isCommonText(candidates[it].text) }
-        return common + rare
+        val t = tier()
+        if (t == 0) return candidates.indices.toList()
+        val levels = candidates.map { textLevel(it.text) }
+        return when (t) {
+            1 -> candidates.indices.sortedBy { if (levels[it] == 0) 0 else 1 }
+            2 -> candidates.indices.sortedBy { if (levels[it] <= 1) 0 else 1 }
+            else -> candidates.indices.sortedBy { levels[it] }
+        }
     }
 
     fun displayCount(): Int = displayIndices().size

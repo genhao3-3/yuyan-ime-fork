@@ -3,15 +3,15 @@ package com.yuyan.imemodule.service
 import com.yuyan.imemodule.prefs.AppPrefs
 
 /**
- * 常用字优先（壳层排序，引擎不动）。只做稳定排序，不删除任何候选，
- * 候选栏与展开页都全显，生僻候选照样能点选上屏。
+ * 常用字优先（壳层过滤/排序，引擎不动）。一档/二档只显示档内候选，
+ * 三档全显示只排序。候选栏与展开页同一套。
  * 显示下标与引擎原下标的映射在这里统一做，选词仍按原下标交给引擎；
  * 空格/回车选排序后的第一个候选（firstOriginalIndex）。
  *
  * 档位（设置→键盘设置→常用字优先）：
  * 0 关闭：引擎原序。
- * 1 一档：仅一级字（3755）候选在前，其余后排，效果最明显。
- * 2 二档：一级+二级（6765）候选在前，表外生僻字后排。
+ * 1 一档：仅显示全一级字（3755）候选，其余不显示。
+ * 2 二档：仅显示一级+二级（6765）候选，表外生僻字不显示。
  * 3 三档：一级最前、二级中间、表外最后（默认，旧开关开着的用户自动迁到这档）。
  *
  * 字表：GB2312 一级 3755 字（表头）+ 二级 3008 字 + 口语字囧/欸，
@@ -61,7 +61,8 @@ object CommonCharFilter {
     fun isCommonText(text: String): Boolean = textLevel(text) <= 1
 
     /**
-     * 当前候选的显示下标列表（元素为引擎原下标），按档位稳定排序，不删除。
+     * 当前候选的显示下标列表（元素为引擎原下标）。一档/二档过滤档外候选，
+     * 过滤后为空回退全显避免无候选可选；三档全显稳定排序。
      */
     fun displayIndices(): List<Int> {
         val candidates = DictDecoder.candidates
@@ -70,8 +71,10 @@ object CommonCharFilter {
         if (t == 0) return candidates.indices.toList()
         val levels = candidates.map { textLevel(it.text) }
         return when (t) {
-            1 -> candidates.indices.sortedBy { if (levels[it] == 0) 0 else 1 }
-            2 -> candidates.indices.sortedBy { if (levels[it] <= 1) 0 else 1 }
+            1 -> candidates.indices.filter { levels[it] == 0 }
+                .ifEmpty { candidates.indices.toList() }
+            2 -> candidates.indices.filter { levels[it] <= 1 }
+                .ifEmpty { candidates.indices.toList() }
             else -> candidates.indices.sortedBy { levels[it] }
         }
     }

@@ -180,7 +180,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         // 只显示常用字候选（默认开）：壳层过滤，含生僻字的候选不显示
         val commonCharsOnly = switch(R.string.common_chars_only, "common_chars_only_enable", true, R.string.common_chars_only_summary)
 
-        // 常用字档位：0关闭/1一档(仅一级优先)/2二档(一+二级优先)/3三档(一级>二级>表外)
+        // 常用字档位：通规8105：0关闭/1一档(仅一级3500)/2二档(一+二级6500)/3三档(一级>二级>三级>表外)
         // 空串=未迁移，按旧开关 common_chars_only_enable 推导（开->三档，关->关闭）
         val commonCharTier = ManagedPreference.PString(sharedPreferences, "common_char_tier", "")
 

@@ -124,9 +124,9 @@ class KeyboardSettingFragment : SettingsPageFragment() {
                 subtitle = R.string.common_chars_only_summary,
                 summaryTexts = listOf(
                     "不排序，候选按引擎原序显示",
-                    "仅显示一级常用字3755个组成的候选，其余不显示。浏览器这类二级字词打不出来",
-                    "仅显示一级+二级共6765字组成的候选，表外生僻字不显示",
-                    "全部显示：一级最前、二级中间、表外最后。浏览器只降到中间不沉底"
+                    "仅显示通规一级3500字组成的候选，其余不显示。龋齿这类含二级字的词打不出来",
+                    "仅显示通规一级+二级共6500字组成的候选，三级和表外生僻字不显示",
+                    "全部显示：一级最前、二级中间、三级靠后、表外最后"
                 )),
             page.stringChoiceRow(R.string.emoji_tab_order_1,
                 { com.yuyan.imemodule.prefs.behavior.EmojiTabOrder.current()[0] },

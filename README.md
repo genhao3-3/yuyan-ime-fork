@@ -28,7 +28,7 @@ This fork is not endorsed by the upstream author.
   visible last candidate is hidden instead of crowding the expand arrow
 - Composing pinyin floats above the candidate bar (zero-placeholder overlay);
   candidate bar height is unified so the keyboard does not jump while composing
-- Common-character tier switch in keyboard settings (off / tier 1: GB2312
+- Common-character tier switch in keyboard settings (off / tier 1: general-standard level-1 (3500)
   level-1 characters only / tier 2: level 1+2 only / tier 3: all candidates
   sorted level 1 first, level 2 middle, off-table last; each tier described
   in settings; if filtering would leave no candidate, all are shown)
@@ -81,7 +81,7 @@ This fork is not endorsed by the upstream author.
 全拼（九宫格 / 全键，百度九键布局：左列标点、右列退格/回车/表情/123、底行中英/空格/符号）、智能英文；
 单手键盘、悬浮键盘、键盘尺寸与位置调节、九键列宽调节、空格滑动移动光标、键盘数字行、按键音效与振动、候选字号五档、深色主题自动切换；
 主题与皮肤、剪贴板联想、常用语、符号、用户数据导出 / 导入、全面屏导航栏优化、隐藏输入法图标；
-候选栏首选左移易点、末候选不完整时隐藏不挤展开箭头、组字拼音悬浮不顶键盘、常用字档位开关（关闭/一档仅一级字/二档仅一级+二级字/三档全显且一级前二级中表外后，每档带描述；过滤后无候选时回退全显）、
+候选栏首选左移易点、末候选不完整时隐藏不挤展开箭头、组字拼音悬浮不顶键盘、常用字档位开关（《通用规范汉字表》8105字；关闭/一档仅一级3500字/二档一级+二级6500字/三档全显且一级前二级中三级后表外最后，每档带描述；过滤后无候选时回退全显）、
 「我的表情」自定义图片/GIF 表情包（系统相册多选批量添加、重复图按内容哈希去重跳过、点按发送、管理模式批量删除、最近页混排已发自定义表情；表情文件只存本机私有目录，不进本仓库）、
 emoji 分类精简为最近/热门/笑脸+我的表情、表情页签顺序可调、键盘装饰层（9 只角色可切换：乌萨奇/黑猫/吉伊/小八/柴犬/仓鼠/企鹅/熊猫/狐狸，爪子精准落键心、透明度滑杆、零占位悬浮；角色素材不随仓库分发，
 自备素材图放 `imesdk/src/main/res/drawable-nodpi/` 即启用，无素材只画手臂与爪子）。
